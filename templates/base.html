@@ -26,7 +26,7 @@
         {% endblock %}
       </div>
       {% if site.tel_url %}
-            <a href="{% click_url 'call' %}" class="hidden min-h-12 items-center gap-2 rounded-lg bg-brand-600 px-5 font-bold text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-800 md:inline-flex">
+            <a href="{% click_url 'call' %}" class="hidden min-h-12 shrink-0 items-center gap-2 rounded-lg bg-brand-600 px-5 font-bold text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-800 md:inline-flex">
         تماس بگیرید: <span dir="ltr">{{ site.phone_display }}</span>
       </a>
       {% endif %}

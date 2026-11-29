@@ -4,6 +4,15 @@ What changed in each merged task, newest first.
 
 ## Unreleased
 
+### 2026-11-28 — Phase 4, task 4: the staff stock page
+
+- Added the staff stock page at `/staff/stock/` (`apps/staff_panel/`, `templates/staff_panel/`, `static/js/stock.js`): a search box and a list of every product, alphabetical, with one large button per row that marks it available or unavailable. Proposed D47.
+- Access is for logged-in staff with the `catalog.change_product` permission. Someone not logged in is sent to the admin login and back (`LOGIN_URL = "admin:login"` in `config/settings/base.py`); staff without the permission get a 403. Habibollah's account is made by hand in the admin with those two things.
+- The button posts the state it wants (`available` = 1 or 0), not "flip", so a double tap or an old page cannot turn a product the wrong way round. It is POST-only, CSRF-protected, and writes only `is_available` and `updated_at`.
+- It works with no JavaScript: the server redirects back to the same row and keeps the search. `static/js/stock.js` (plain ES5) posts the same form in the background and swaps in the one row the server returns; a failure shows a Persian message and an expired login reloads into the login page.
+- The list is alphabetical (not available-first) so a row does not move when it is tapped, and has no photos, filter or pagination. The page is `noindex` and leaves the public menu off. No new Tailwind classes were needed: `static/css/site.css` is unchanged.
+- New tests in `apps/staff_panel/tests/test_views.py`. D46 is recorded as approved (task 3 merged).
+
 ### 2026-11-27 — Phase 4, task 3: the public articles pages
 
 - Added the public articles pages (`apps/articles/views.py`, `urls.py`, `templates/articles/`): the list at `/articles/` and an article at `/articles/<slug>/`. Proposed D46.

@@ -2,7 +2,7 @@
 
 Architecture of the agricultural pharmacy website. This document describes what was agreed in the technical plan and says clearly which parts are settled, which are planned detail, and which are still open. Where a component is partly built, its section says what exists.
 
-Last updated: 2026-11-27 (phase 4, task 3; only the articles section and the decision index were brought up to date, the rest still describes phase 3)
+Last updated: 2026-11-28 (phase 4, task 4; only the staff panel section, the stock flow, security and the decision index were brought up to date, the rest still describes phase 3)
 
 Status tags:
 
@@ -126,9 +126,12 @@ Seasonal articles by the experts. **Built so far (phase 1, task 12, and phase 4,
 - Admin: a tick box in the list publishes an article; the date is typed in Jalali and filled in if left empty when publishing.
 
 ### `staff_panel`
-The custom mobile page for Habibollah.
-- Searchable product list, one large toggle per row for available/unavailable, saved without a page reload.
-- Login required, staff permission required, CSRF protected.
+The custom mobile page for Habibollah. **Built (phase 4, task 4, D47).**
+- `/staff/stock/`: a searchable list of every product (the public search, D38), alphabetical, with one large available/unavailable button per row. No price, no quantity, no photos (D7).
+- Access: logged in, `is_staff` and the `catalog.change_product` permission. Not logged in goes to the admin login (`LOGIN_URL = "admin:login"`) and back; staff without the permission get a 403.
+- `POST /staff/stock/<pk>/availability/` takes the wanted state (`available` = 1 or 0), not a flip, writes only `is_available` and `updated_at`, and is CSRF protected.
+- Works without JavaScript (the server redirects back to the same row, search kept). `static/js/stock.js` makes it faster: it posts the same form in the background and swaps in the one row the server returns.
+- `noindex`, no public menu, no models of its own.
 
 ## 5. Data model
 
@@ -182,7 +185,7 @@ Not in the model, on purpose: price, quantity, customer accounts, orders, batch 
 
 **Customer sends a request.** The form is validated (phone format, length, honeypot, rate limit), the request is saved, the notification adapter is called, and the result is stored on the request. The customer sees a confirmation either way.
 
-**Habibollah updates stock.** Opens the stock page on his phone, finds the product with the search box, taps the toggle. The change is saved immediately.
+**Habibollah updates stock.** Opens `/staff/stock/` on his phone (logging in through the admin login if needed), finds the product with the search box, taps the button. The change is saved at once and the row updates without a page load; the public pages show it on their next load.
 
 **Habibollah handles a request.** Opens the inbox, reads the request, calls the customer, marks it handled.
 
@@ -235,7 +238,7 @@ Things to know when choosing: SMS is the most dependable for non-technical staff
 Mostly **[CONFIRMED]** as part of the approved plan (D12, D17); the exact settings are PLANNED.
 
 - HTTPS only, secure cookies, HSTS, Django's CSRF protection.
-- Admin on a non-default URL, strong passwords, two kinds of account: Moeid as superuser, Habibollah as limited staff. The exact permission set for Habibollah is settled in phase 4.
+- Admin on a non-default URL, strong passwords, two kinds of account: Moeid as superuser, Habibollah as limited staff. Habibollah's account is staff with the "Can change product" permission, which is what the stock page (D47) requires; the rest of his admin permissions are set by hand when his account is made.
 - Forms: honeypot, per-IP rate limiting, Iranian mobile number validation, length limits. No Google reCAPTCHA because it often fails from Iran (D12). Built in phase 3, task 1 (D41). Behind Nginx the limit tells visitors apart by the header named in `CLIENT_IP_HEADER` (production default `HTTP_X_REAL_IP`).
 - Customer phone numbers are personal data. They appear only to logged-in staff, never on public pages, never in logs.
 - Upload validation for type and size. Images are re-encoded on upload.
@@ -328,7 +331,8 @@ Many visitors are in villages with weak mobile coverage (Moeid, 2026-10-25), so 
 | D43 | Experts page, contact and location page, static map image | CONFIRMED |
 | D44 | Tap counting: own-database `ClickEvent` and a redirect-through view (resolves D16) | CONFIRMED |
 | D45 | The real home page: one-line pitch and four cards, header menu left off it | CONFIRMED |
-| D46 | Public articles pages: list with season chips, article page, friendly not-found page, menu and home links only once something is published | PROPOSED in phase 4, task 3, CONFIRMED once merged |
+| D46 | Public articles pages: list with season chips, article page, friendly not-found page, menu and home links only once something is published | CONFIRMED |
+| D47 | Staff stock page at `/staff/stock/`: staff with the change-product permission, search, one button per product that posts the wanted state, works without JavaScript and is sped up by a small script | PROPOSED in phase 4, task 4, CONFIRMED once merged |
 
 ## 15. Out of scope and future ideas
 
