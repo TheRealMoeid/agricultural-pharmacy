@@ -2,9 +2,9 @@
 
 What each file and directory in the repository is for.
 
-Last updated: 2026-11-27 (phase 4, task 3)
+Last updated: 2026-11-28 (phase 4, task 4)
 
-**Current state:** the repository contains `.gitignore`, `.gitattributes`, `README.md`, `CHANGELOG.md`, `.env.example`, `manage.py`, `compose.yml` and `pytest.ini` at the root, the Django skeleton (`config/`, `requirements/`), the `apps/core` app (text and phone helpers, the Jalali conversion, the image pipeline, `SiteSettings` with its admin, context processor and map image, and the `ClickEvent` tap counter with its redirect-through view and template tag), `apps/catalog` with `ProductType`, `Crop`, `Pest` and `Product`, each with admin, plus the search and the two catalog pages, `apps/pages` with `Expert` and `FaqItem`, their admin, and the home, experts and contact views, `apps/consultations` with `ConsultationRequest`, its admin inbox, the two public forms and the Telegram notifier, `apps/articles` with `Article`, its admin, the public article list and article pages and the context processor behind the menu link, and the documentation in `docs/`: `CLAUDE.md`, `ARCHITECTURE.md`, `PROJECT_STRUCTURE.md`, `DECISIONS.md` and two requirements documents. Everything else below is the **planned** layout. The public pages are the home page, the product list, the product page, the consultation forms, the experts page, the contact and location page, the articles list and the article page. The layout may be adjusted when each phase is built. **When a path is created, mark it as existing here in the same patch.**
+**Current state:** the repository contains `.gitignore`, `.gitattributes`, `README.md`, `CHANGELOG.md`, `.env.example`, `manage.py`, `compose.yml` and `pytest.ini` at the root, the Django skeleton (`config/`, `requirements/`), the `apps/core` app (text and phone helpers, the Jalali conversion, the image pipeline, `SiteSettings` with its admin, context processor and map image, and the `ClickEvent` tap counter with its redirect-through view and template tag), `apps/catalog` with `ProductType`, `Crop`, `Pest` and `Product`, each with admin, plus the search and the two catalog pages, `apps/pages` with `Expert` and `FaqItem`, their admin, and the home, experts and contact views, `apps/consultations` with `ConsultationRequest`, its admin inbox, the two public forms and the Telegram notifier, `apps/articles` with `Article`, its admin, the public article list and article pages and the context processor behind the menu link, `apps/staff_panel` with the stock page (views, urls, no models), and the documentation in `docs/`: `CLAUDE.md`, `ARCHITECTURE.md`, `PROJECT_STRUCTURE.md`, `DECISIONS.md` and two requirements documents. Everything else below is the **planned** layout. The staff page is the stock page. The public pages are the home page, the product list, the product page, the consultation forms, the experts page, the contact and location page, the articles list and the article page. The layout may be adjusted when each phase is built. **When a path is created, mark it as existing here in the same patch.**
 
 Tags: **EXISTS** (in the repo now), **PLANNED** (approved scope, not created), **OPEN** (depends on an undecided question).
 
@@ -22,15 +22,15 @@ pharmacy-site/
 ├─ pytest.ini                    EXISTS
 ├─ requirements/                 EXISTS (base.txt and dev.txt; prod.txt PLANNED)
 ├─ config/                       EXISTS
-├─ apps/                         EXISTS (core, catalog, pages, consultations and articles exist in part; staff_panel is PLANNED)
+├─ apps/                         EXISTS (core, catalog, pages, consultations, articles and staff_panel exist in part)
 │  ├─ core/                      EXISTS (helpers, SiteSettings with the map image, the persian_digits and jalali_date filters, and the ClickEvent tap counter with its own view, urls and template tag)
 │  ├─ catalog/                   EXISTS (reference models, Product, admin, search, the product list and the product page; phase 2's catalog views are complete)
 │  ├─ consultations/             EXISTS (ConsultationRequest, admin inbox, the two public forms, the thank-you page and the Telegram notifier)
 │  ├─ pages/                     EXISTS (Expert, FaqItem and admin; home, experts and contact views)
 │  ├─ articles/                  EXISTS (Article and admin; the public list and article pages and the has_articles context processor)
-│  └─ staff_panel/               PLANNED
-├─ templates/                    EXISTS (base.html, partials/call_bar.html, pages/home.html, pages/experts.html, pages/contact.html, catalog/product_list.html, catalog/product_detail.html, catalog/product_not_found.html, consultations/form.html, consultations/thank_you.html, articles/article_list.html, articles/article_detail.html, articles/article_not_found.html; the rest PLANNED)
-├─ static/                       EXISTS (css/ and fonts/; js/ and img/ PLANNED)
+│  └─ staff_panel/               EXISTS (the stock page and its toggle; views, urls, tests, no models)
+├─ templates/                    EXISTS (base.html, partials/call_bar.html, pages/home.html, pages/experts.html, pages/contact.html, catalog/product_list.html, catalog/product_detail.html, catalog/product_not_found.html, consultations/form.html, consultations/thank_you.html, articles/article_list.html, articles/article_detail.html, articles/article_not_found.html, staff_panel/stock.html, staff_panel/_row.html; the rest PLANNED)
+├─ static/                       EXISTS (css/, fonts/ and js/; img/ PLANNED)
 ├─ media/                        PLANNED (not in Git)
 ├─ tests/                        PLANNED
 ├─ docker/                       PLANNED
@@ -159,10 +159,12 @@ Seasonal articles. It is a Django app since task 12 and is listed in `INSTALLED_
 
 ### `apps/staff_panel/`
 
-The mobile page Habibollah uses most. PLANNED (phase 4).
+The mobile page Habibollah uses most. It is a Django app since phase 4, task 4 and is listed in `INSTALLED_APPS`. It has no models and no migrations.
 
-- `views.py` and `urls.py`: the searchable stock list and the toggle action.
-- Login and staff permission required.
+- `apps.py`: EXISTS. App configuration.
+- `views.py`: EXISTS (D47). `stock` (the list and search, at `/staff/stock/`) and `set_availability` (POST only, `/staff/stock/<pk>/availability/`), both behind `stock_staff_only`: logged in (else the admin login), staff with `catalog.change_product` (else 403).
+- `urls.py`: EXISTS. Mounted at `/staff/` by `config/urls.py` (namespace `staff_panel`).
+- `tests/`: EXISTS. `test_views.py`: who may enter, the list, search, the toggle (explicit state, idempotent, only two fields written, CSRF, bad values), the no-script redirect and the one-row answer for the script, and a query count that does not grow with the number of products.
 
 ## 6. `templates/`
 
@@ -176,7 +178,7 @@ Django templates, all in Persian and RTL.
 | `consultations/` | `form.html` and `thank_you.html` EXIST (phase 3, task 1); neither shows anything about the notification (D42). PLANNED: staff inbox. |
 | `pages/` | `home.html` EXISTS as the real home page (phase 4, task 2, D45): a one-line pitch and four cards linking to the products, experts, consultation and contact pages. It empties `base.html`'s `nav` block, so the header menu is hidden on this page only. `experts.html` and `contact.html` EXIST (phase 3, task 3, D43). No FAQ template is planned. |
 | `articles/` | `article_list.html`, `article_detail.html` and `article_not_found.html` EXIST (phase 4, task 3, D46). |
-| `staff_panel/` | PLANNED. The stock page. |
+| `staff_panel/` | `stock.html` (the page: search box, count, list, empty state; it empties the `nav` block and is `noindex`) and `_row.html` (one product row, used by the page and sent alone to the script after a tap) EXIST (phase 4, task 4, D47). |
 | `404.html`, `500.html` | PLANNED. Error pages in the same style as the site. |
 
 ## 7. `static/`
@@ -186,7 +188,7 @@ Files we ship ourselves. Nothing is loaded from other websites.
 | Path | Purpose |
 |---|---|
 | `static/css/` | EXISTS. `input.css` is the Tailwind input (theme, the two `@font-face` rules, only `templates/` scanned). `site.css` is the built, minified result and **is committed** (D36), so nothing needs to build it on the server. Rebuild with `python scripts/tailwind.py build`. |
-| `static/js/` | PLANNED. The small amount of JavaScript: the stock toggle and form niceties. Button tap counting (D44) needed none: it is a server-side redirect. |
+| `static/js/` | EXISTS. `stock.js` (phase 4, task 4, D47): plain ES5 that sends the stock page's button forms in the background and swaps in the row the server returns; the page works without it. Button tap counting (D44) needed no script: it is a server-side redirect. |
 | `static/fonts/` | EXISTS. `Vazirmatn-Regular.woff2` and `Vazirmatn-Bold.woff2`, cut down by `scripts/subset_fonts.py` (D37), and `OFL.txt`, the font's license, which has to stay with them. |
 | `static/img/` | PLANNED. Logo (text placeholder first, then Moeid's SVG), icons, and placeholder images. The map image is not here: it is uploaded through the admin and lands in `media/map/` (D43). |
 

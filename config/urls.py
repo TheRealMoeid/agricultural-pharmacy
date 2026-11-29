@@ -15,6 +15,7 @@ urlpatterns = [
     path("products/", include("apps.catalog.urls")),
     path("consultation/", include("apps.consultations.urls")),
     path("articles/", include("apps.articles.urls")),
+    path("staff/", include("apps.staff_panel.urls")),
     path("", include("apps.pages.urls")),
 ]
 

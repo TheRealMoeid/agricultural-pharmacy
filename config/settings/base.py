@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "apps.pages",
     "apps.consultations",
     "apps.articles",
+    "apps.staff_panel",
 ]
 
 MIDDLEWARE = [
@@ -85,6 +86,11 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
+
+# The site has one login, the admin's. The staff stock page (D47) sends anyone
+# who is not logged in there, and the admin sends them back afterwards. A URL
+# name, so it follows DJANGO_ADMIN_URL.
+LOGIN_URL = "admin:login"
 
 # Persian only (D20). Our own strings are written directly in templates and
 # model labels, without gettext. USE_I18N stays on because Django's admin uses
