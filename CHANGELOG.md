@@ -4,6 +4,14 @@ What changed in each merged task, newest first.
 
 ## Unreleased
 
+### 2026-11-30 — Phase 4, task 4b: the header leaves on scroll down
+
+- The header is now sticky on every page and slides out of view when the visitor scrolls down, then comes back as soon as they scroll up a little. Proposed D48.
+- `static/js/header.js` (plain ES5, about 1 KB, loaded with `defer` from `templates/base.html`) adds or removes one class, `-translate-y-full`, which the header names in its `data-hide` attribute: the template carries the class name so Tailwind builds it. The header is always shown near the top of the page, moves under 8 px are ignored, the bounce iOS allows past the ends is not counted, and keyboard focus inside the header shows it. Without the script the header just stays sticky and visible.
+- `motion-reduce:transition-none` stops the slide for people who ask their phone for less motion. `scroll-pt-28` on `<html>` keeps an anchored row (the stock page's `#product-<id>`) from landing under the header.
+- New Tailwind classes (`top-0`, `transition-transform`, `-translate-y-full`, `motion-reduce:transition-none`, `scroll-pt-28`): `static/css/site.css` has to be rebuilt with `python scripts/tailwind.py build` and committed with this task.
+- `apps/pages/tests/test_header.py` now also covers the sticky header on five pages, the `data-hide` class, the script tag, the plain-ES5 rule and the built classes. The script's own logic was checked against a stubbed page in Node (13 cases) and still needs a look on a real phone. D47 is recorded as approved (task 4 merged).
+
 ### 2026-11-28 — Phase 4, task 4: the staff stock page
 
 - Added the staff stock page at `/staff/stock/` (`apps/staff_panel/`, `templates/staff_panel/`, `static/js/stock.js`): a search box and a list of every product, alphabetical, with one large button per row that marks it available or unavailable. Proposed D47.
@@ -11,6 +19,7 @@ What changed in each merged task, newest first.
 - The button posts the state it wants (`available` = 1 or 0), not "flip", so a double tap or an old page cannot turn a product the wrong way round. It is POST-only, CSRF-protected, and writes only `is_available` and `updated_at`.
 - It works with no JavaScript: the server redirects back to the same row and keeps the search. `static/js/stock.js` (plain ES5) posts the same form in the background and swaps in the one row the server returns; a failure shows a Persian message and an expired login reloads into the login page.
 - The list is alphabetical (not available-first) so a row does not move when it is tapped, and has no photos, filter or pagination. The page is `noindex` and leaves the public menu off. No new Tailwind classes were needed: `static/css/site.css` is unchanged.
+- Found while testing on phones in landscape: the header's call button (shown from 48rem up, so on a phone turned sideways) shrank in the narrow header and broke the number onto a second line. `templates/base.html` now gives it `shrink-0`, so it keeps the width of its own text and the menu wraps instead. The class was already in `site.css`, so the stylesheet is unchanged; `apps/pages/tests/test_header.py` checks it on three pages. In landscape the bottom call bar is still hidden (it is `md:hidden`) and the header button scrolls away with the page; a header that comes back on scroll up is planned as its own task.
 - New tests in `apps/staff_panel/tests/test_views.py`. D46 is recorded as approved (task 3 merged).
 
 ### 2026-11-27 — Phase 4, task 3: the public articles pages

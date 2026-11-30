@@ -2,7 +2,7 @@
 
 Architecture of the agricultural pharmacy website. This document describes what was agreed in the technical plan and says clearly which parts are settled, which are planned detail, and which are still open. Where a component is partly built, its section says what exists.
 
-Last updated: 2026-11-28 (phase 4, task 4; only the staff panel section, the stock flow, security and the decision index were brought up to date, the rest still describes phase 3)
+Last updated: 2026-11-30 (phase 4, task 4b; only the staff panel section, the stock flow, security, the frontend section and the decision index were brought up to date, the rest still describes phase 3)
 
 Status tags:
 
@@ -197,6 +197,7 @@ Not in the model, on purpose: price, quantity, customer accounts, orders, batch 
 - Mobile first, large tap targets, high contrast. **[CONFIRMED]**
 - Official, professional, green. Uncluttered. No brand logos, no certificate images. **[CONFIRMED]**
 - A sticky call bar on mobile and a call button in the header on desktop, on every page. **[CONFIRMED]** Built in phase 2, task 1 (`templates/base.html` and `templates/partials/call_bar.html`). Layout uses the logical Tailwind utilities, so right to left is the default. The header also links to the product list (phase 2, task 3).
+- The header is sticky and leaves when the visitor scrolls down and returns when they scroll up a little, on every screen size (D48). `static/js/header.js` only toggles one class; without it the header stays in view. **[CONFIRMED]** Built in phase 4, task 4b.
 - Store logo in the header. A styled text placeholder until Moeid's SVG is ready (D14). **[CONFIRMED]**
 - No requests to other websites: font, scripts and images are all served by us. **[CONFIRMED]**
 - Lazy-loaded images (built on the product list, phase 2, task 3), small CSS bundle. **[PLANNED]**
@@ -332,7 +333,8 @@ Many visitors are in villages with weak mobile coverage (Moeid, 2026-10-25), so 
 | D44 | Tap counting: own-database `ClickEvent` and a redirect-through view (resolves D16) | CONFIRMED |
 | D45 | The real home page: one-line pitch and four cards, header menu left off it | CONFIRMED |
 | D46 | Public articles pages: list with season chips, article page, friendly not-found page, menu and home links only once something is published | CONFIRMED |
-| D47 | Staff stock page at `/staff/stock/`: staff with the change-product permission, search, one button per product that posts the wanted state, works without JavaScript and is sped up by a small script | PROPOSED in phase 4, task 4, CONFIRMED once merged |
+| D47 | Staff stock page at `/staff/stock/`: staff with the change-product permission, search, one button per product that posts the wanted state, works without JavaScript and is sped up by a small script | CONFIRMED |
+| D48 | Sticky header on every page that leaves on scroll down and returns on a small scroll up, by a small script; without it the header stays visible | PROPOSED in phase 4, task 4b, CONFIRMED once merged |
 
 ## 15. Out of scope and future ideas
 

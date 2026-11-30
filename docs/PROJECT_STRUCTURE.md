@@ -2,7 +2,7 @@
 
 What each file and directory in the repository is for.
 
-Last updated: 2026-11-28 (phase 4, task 4)
+Last updated: 2026-11-30 (phase 4, task 4b)
 
 **Current state:** the repository contains `.gitignore`, `.gitattributes`, `README.md`, `CHANGELOG.md`, `.env.example`, `manage.py`, `compose.yml` and `pytest.ini` at the root, the Django skeleton (`config/`, `requirements/`), the `apps/core` app (text and phone helpers, the Jalali conversion, the image pipeline, `SiteSettings` with its admin, context processor and map image, and the `ClickEvent` tap counter with its redirect-through view and template tag), `apps/catalog` with `ProductType`, `Crop`, `Pest` and `Product`, each with admin, plus the search and the two catalog pages, `apps/pages` with `Expert` and `FaqItem`, their admin, and the home, experts and contact views, `apps/consultations` with `ConsultationRequest`, its admin inbox, the two public forms and the Telegram notifier, `apps/articles` with `Article`, its admin, the public article list and article pages and the context processor behind the menu link, `apps/staff_panel` with the stock page (views, urls, no models), and the documentation in `docs/`: `CLAUDE.md`, `ARCHITECTURE.md`, `PROJECT_STRUCTURE.md`, `DECISIONS.md` and two requirements documents. Everything else below is the **planned** layout. The staff page is the stock page. The public pages are the home page, the product list, the product page, the consultation forms, the experts page, the contact and location page, the articles list and the article page. The layout may be adjusted when each phase is built. **When a path is created, mark it as existing here in the same patch.**
 
@@ -143,7 +143,7 @@ Mostly static content. It is a Django app since task 10 and is listed in `INSTAL
 - `admin.py`: EXISTS. Both lists have an editable order column; experts are searchable.
 - `migrations/`: EXISTS. `0001_initial.py` creates both tables.
 - `views.py` and `urls.py`: EXISTS. `home` (phase 4, task 2, D45) is the real home page at `/`, replacing the phase 2 placeholder; `experts` and `contact` (phase 3, task 3, D43) are at `/experts/` and `/contact/`, namespace `pages`. `experts` passes every expert in admin order; `home` and `contact` need no context of their own, the settings come from the context processor. There is no FAQ view and none is planned (decided 2026-11-03).
-- `tests/`: EXISTS. `test_models.py`, `test_admin.py`, `conftest.py` (uploads go to a temporary folder), and `test_pages_views.py` (task 3: the home page's links, the experts page's order, filled and blank fields, placeholder, empty state and query count, and every show/hide rule on the contact page).
+- `tests/`: EXISTS. `test_models.py`, `test_admin.py`, `conftest.py` (uploads go to a temporary folder), and `test_pages_views.py` (task 3: the home page's links, the experts page's order, filled and blank fields, placeholder, empty state and query count, and every show/hide rule on the contact page). `test_header.py` (the header call button never shrinks, task 4; the sticky header, its `data-hide` class, the script and the built classes, task 4b).
 
 ### `apps/articles/`
 
@@ -172,7 +172,7 @@ Django templates, all in Persian and RTL.
 
 | Path | Purpose |
 |---|---|
-| `base.html` | EXISTS. Page shell (the header menu is a `nav` block that the home page empties): `<html lang="fa" dir="rtl">`, header with the text logo, links to the product list, the experts page, the consultation forms and the contact page (and the articles list once something is published), a call button (wide screens), footer with address and hours (no phone number, the call bar and the header button carry it), and the call bar. |
+| `base.html` | EXISTS. Page shell (the header menu is a `nav` block that the home page empties): `<html lang="fa" dir="rtl">`, a sticky header (it leaves on scroll down and returns on scroll up, D48) with the text logo, links to the product list, the experts page, the consultation forms and the contact page (and the articles list once something is published), a call button (wide screens), footer with address and hours (no phone number, the call bar and the header button carry it), and the call bar. |
 | `partials/` | `call_bar.html` EXISTS: the bar fixed to the bottom of the screen on phones. The message buttons are not a partial, they live in `pages/contact.html` (task 3). PLANNED: form field, messages. |
 | `catalog/` | `product_list.html` (task 3), `product_detail.html` and `product_not_found.html` (task 4) EXIST. |
 | `consultations/` | `form.html` and `thank_you.html` EXIST (phase 3, task 1); neither shows anything about the notification (D42). PLANNED: staff inbox. |
@@ -188,7 +188,7 @@ Files we ship ourselves. Nothing is loaded from other websites.
 | Path | Purpose |
 |---|---|
 | `static/css/` | EXISTS. `input.css` is the Tailwind input (theme, the two `@font-face` rules, only `templates/` scanned). `site.css` is the built, minified result and **is committed** (D36), so nothing needs to build it on the server. Rebuild with `python scripts/tailwind.py build`. |
-| `static/js/` | EXISTS. `stock.js` (phase 4, task 4, D47): plain ES5 that sends the stock page's button forms in the background and swaps in the row the server returns; the page works without it. Button tap counting (D44) needed no script: it is a server-side redirect. |
+| `static/js/` | EXISTS. `header.js` (phase 4, task 4b, D48): plain ES5 that hides the sticky header when the visitor scrolls down and shows it when they scroll up a little; the header works without it. `stock.js` (phase 4, task 4, D47): plain ES5 that sends the stock page's button forms in the background and swaps in the row the server returns; the page works without it. Button tap counting (D44) needed no script: it is a server-side redirect. |
 | `static/fonts/` | EXISTS. `Vazirmatn-Regular.woff2` and `Vazirmatn-Bold.woff2`, cut down by `scripts/subset_fonts.py` (D37), and `OFL.txt`, the font's license, which has to stay with them. |
 | `static/img/` | PLANNED. Logo (text placeholder first, then Moeid's SVG), icons, and placeholder images. The map image is not here: it is uploaded through the admin and lands in `media/map/` (D43). |
 
