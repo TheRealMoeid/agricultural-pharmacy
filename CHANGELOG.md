@@ -4,6 +4,18 @@ What changed in each merged task, newest first.
 
 ## Unreleased
 
+### 2026-11-30 — Phase 4, task 5: site-styled 404 and 500 pages
+
+- Added `templates/404.html` and `templates/500.html`, found by Django by name (no handlers, no settings). Proposed D49.
+- The 404 page extends `base.html`, so it has the header menu, the call bar and the store details. The card has a leaf icon, a short message, the tracked call button and two quiet links (products, home), evenly spaced. The call button shows from 48rem up; phones have the bottom call bar and do not get a second button. The label keeps a gap with `gap-2` on the button (a margin on the LTR number landed on the wrong side). It covers addresses nothing claims and `Http404` raised elsewhere (an unknown `/click/<kind>/`, a missing staff product), and keeps the 404 status. The product and article not-found pages are unchanged.
+- The home page's articles link is now a full-width card under the four-card grid (`templates/pages/home.html`), with the title «مقالات فصلی کارشناسان» and a short line, instead of a small text link. It uses the grid cards' own classes, so `site.css` does not change, and it still appears only once an article is published (D11, D46). New tests in `apps/pages/tests/test_home_articles_card.py`.
+- On wide screens the header's own call button is left off the 404, so the card's button is the only one there: `templates/base.html` gets a new `header_call` block around that button (the same pattern as `nav` on the home page), and `404.html` empties it. Every other page is unchanged.
+- The 500 page is standalone: Django draws it with no context, possibly because the database failed, so it extends nothing, uses no context variable, makes no queries, has no tracked link and reverses no address. The store number is typed in as a plain `tel:` button (pinned by a test to the settings default), with a try-again link (empty `href`, no JavaScript) and a home link (`/`). It is a smaller version of the 404 card with the same leaf and green. `site.css` is linked for the font; an inline style element keeps the page tidy if it does not load.
+- Development only: `/__errors__/404/` and `/__errors__/500/` in the `DEBUG` block of `config/urls.py`.
+- No new Tailwind classes: `static/css/site.css` should not change (run `python scripts/tailwind.py build` and check `git diff static/css/site.css` is empty).
+- New tests in `apps/core/tests/test_error_pages.py`, including a Persian path, very long paths and the 500 page's inline styles.
+- Follow-ups, not part of this task: the 400, 403 and CSRF-failure pages are still unstyled; an Nginx `error_page` for 502 and 504 is planned for phase 6; changing the store number in the admin also means editing `templates/500.html`. D48 is recorded as approved (task 4b merged).
+
 ### 2026-11-30 — Phase 4, task 4b: the header leaves on scroll down
 
 - The header is now sticky on every page and slides out of view when the visitor scrolls down, then comes back as soon as they scroll up a little. Proposed D48.

@@ -2,7 +2,7 @@
 
 Architecture of the agricultural pharmacy website. This document describes what was agreed in the technical plan and says clearly which parts are settled, which are planned detail, and which are still open. Where a component is partly built, its section says what exists.
 
-Last updated: 2026-11-30 (phase 4, task 4b; only the staff panel section, the stock flow, security, the frontend section and the decision index were brought up to date, the rest still describes phase 3)
+Last updated: 2026-11-30 (phase 4, task 5; only the staff panel section, the stock flow, security, the frontend section, deployment and the decision index were brought up to date, the rest still describes phase 3)
 
 Status tags:
 
@@ -198,6 +198,7 @@ Not in the model, on purpose: price, quantity, customer accounts, orders, batch 
 - Official, professional, green. Uncluttered. No brand logos, no certificate images. **[CONFIRMED]**
 - A sticky call bar on mobile and a call button in the header on desktop, on every page. **[CONFIRMED]** Built in phase 2, task 1 (`templates/base.html` and `templates/partials/call_bar.html`). Layout uses the logical Tailwind utilities, so right to left is the default. The header also links to the product list (phase 2, task 3).
 - The header is sticky and leaves when the visitor scrolls down and returns when they scroll up a little, on every screen size (D48). `static/js/header.js` only toggles one class; without it the header stays in view. **[CONFIRMED]** Built in phase 4, task 4b.
+- Error pages (D49): `templates/404.html` extends the base template (menu, call bar and the tracked call button all work, because Django renders it with the request; the card's own call button shows from 48rem up, since phones have the bar, and the header's own call button is left off through the `header_call` block of the base template, so wide screens show only one); `templates/500.html` is standalone: no database access, no context variables, no reversed addresses, a typed-in `tel:` number (editing the store number in the admin means editing this file too), a try-again link with an empty `href`, a home link `/`, and inline critical styles in case `site.css` fails. Both are found by name, with `DEBUG` off. In development, `/__errors__/404/` and `/__errors__/500/` show them. The 400, 403 and CSRF pages are not styled yet. **[CONFIRMED]** Built in phase 4, task 5.
 - Store logo in the header. A styled text placeholder until Moeid's SVG is ready (D14). **[CONFIRMED]**
 - No requests to other websites: font, scripts and images are all served by us. **[CONFIRMED]**
 - Lazy-loaded images (built on the product list, phase 2, task 3), small CSS bundle. **[PLANNED]**
@@ -279,6 +280,7 @@ Many visitors are in villages with weak mobile coverage (Moeid, 2026-10-25), so 
 - A staging copy, used for Habibollah's trial before going live.
 - Nginx must set `proxy_set_header X-Real-IP $remote_addr;` (an overwrite, never a pass-through of a header the visitor sent). The form limit (D41) reads the visitor's address from it; without it every visitor would look like the proxy and one person could block everyone.
 - Nginx must accept uploads of at least 10 MB (`client_max_body_size`), because phone photos are several MB before they are shrunk (D31), must serve `/media/` and `/static/` with a long cache lifetime (section 11), and must gzip HTML: the product list is about 185 KB raw and about 7 KB gzipped at 200 products (D39).
+- Errors that never reach Django (Gunicorn down, 502 and 504) need an Nginx `error_page`; the static 500 page from D49 can be reused for that. Not done yet.
 - Deploy by pulling from Git and running a short script: migrate, collect static files, restart.
 - The built stylesheet (`static/css/site.css`) is committed, so the image and the server never need Tailwind or Node (D36).
 - No CI at the start. It can be added later.
@@ -334,7 +336,8 @@ Many visitors are in villages with weak mobile coverage (Moeid, 2026-10-25), so 
 | D45 | The real home page: one-line pitch and four cards, header menu left off it | CONFIRMED |
 | D46 | Public articles pages: list with season chips, article page, friendly not-found page, menu and home links only once something is published | CONFIRMED |
 | D47 | Staff stock page at `/staff/stock/`: staff with the change-product permission, search, one button per product that posts the wanted state, works without JavaScript and is sped up by a small script | CONFIRMED |
-| D48 | Sticky header on every page that leaves on scroll down and returns on a small scroll up, by a small script; without it the header stays visible | PROPOSED in phase 4, task 4b, CONFIRMED once merged |
+| D48 | Sticky header on every page that leaves on scroll down and returns on a small scroll up, by a small script; without it the header stays visible | CONFIRMED |
+| D49 | Site-styled error pages by Django's convention: `404.html` extends the base template, `500.html` is standalone with the store number typed in and inline fallback styles; dev-only preview routes | PROPOSED in phase 4, task 5, CONFIRMED once merged |
 
 ## 15. Out of scope and future ideas
 

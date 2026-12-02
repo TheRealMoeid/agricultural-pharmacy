@@ -6,7 +6,7 @@ The site shows the store's products and experts and makes it easy to call or mes
 
 ## Status
 
-Early development. The documentation, the Django skeleton, the local database setup, the site settings, the full catalog data model (product types, crops, pests, products), the experts and FAQ models, the consultation request model with its admin inbox, the Telegram notification adapter and the articles model are in place. The public pages so far are the home page, the product list at `/products/` (type filter, Persian-aware search) and the product page at `/products/<slug>/`, with the call-to-ask-the-price button and Jalali dates, the two consultation forms at `/consultation/`, the experts page at `/experts/`, and the contact and location page at `/contact/` (call button, WhatsApp/Telegram/Rubika, address, hours and map). The articles list at `/articles/` and the article pages appear in the menu once the first article is published. A new request is announced in the store's own Telegram chat through a bot. Staff can mark products available or unavailable from their phone at `/staff/stock/`.
+Early development. The documentation, the Django skeleton, the local database setup, the site settings, the full catalog data model (product types, crops, pests, products), the experts and FAQ models, the consultation request model with its admin inbox, the Telegram notification adapter and the articles model are in place. The public pages so far are the home page, the product list at `/products/` (type filter, Persian-aware search) and the product page at `/products/<slug>/`, with the call-to-ask-the-price button and Jalali dates, the two consultation forms at `/consultation/`, the experts page at `/experts/`, and the contact and location page at `/contact/` (call button, WhatsApp/Telegram/Rubika, address, hours and map). The articles list at `/articles/` and the article pages appear in the menu once the first article is published. A new request is announced in the store's own Telegram chat through a bot. Staff can mark products available or unavailable from their phone at `/staff/stock/`. Unknown addresses and crashes show site-styled 404 and 500 pages.
 
 ## Notifications
 
@@ -58,6 +58,12 @@ If port 5432 is already used on your machine (for example by a local PostgreSQL)
 ## Staff accounts
 
 The stock page at `/staff/stock/` is for staff who may change products. In the admin, make a user, tick "staff status" and give it the "Can change product" permission (catalog). With only one of the two the page answers 403. Anyone not logged in is sent to the admin login and brought back.
+
+## Error pages
+
+The 404 and 500 pages only show with `DEBUG` off. To look at them while developing, open http://localhost:8000/__errors__/404/ and http://localhost:8000/__errors__/500/. These two addresses exist only with `DEBUG` on.
+
+The 500 page has the store's phone number typed into `templates/500.html` (it must not touch the database). If the number is changed in the admin, change it in that file too.
 
 ## Sample data
 
