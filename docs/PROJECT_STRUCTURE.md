@@ -2,7 +2,7 @@
 
 What each file and directory in the repository is for.
 
-Last updated: 2026-11-30 (phase 4, task 4b)
+Last updated: 2026-11-30 (phase 4, task 5)
 
 **Current state:** the repository contains `.gitignore`, `.gitattributes`, `README.md`, `CHANGELOG.md`, `.env.example`, `manage.py`, `compose.yml` and `pytest.ini` at the root, the Django skeleton (`config/`, `requirements/`), the `apps/core` app (text and phone helpers, the Jalali conversion, the image pipeline, `SiteSettings` with its admin, context processor and map image, and the `ClickEvent` tap counter with its redirect-through view and template tag), `apps/catalog` with `ProductType`, `Crop`, `Pest` and `Product`, each with admin, plus the search and the two catalog pages, `apps/pages` with `Expert` and `FaqItem`, their admin, and the home, experts and contact views, `apps/consultations` with `ConsultationRequest`, its admin inbox, the two public forms and the Telegram notifier, `apps/articles` with `Article`, its admin, the public article list and article pages and the context processor behind the menu link, `apps/staff_panel` with the stock page (views, urls, no models), and the documentation in `docs/`: `CLAUDE.md`, `ARCHITECTURE.md`, `PROJECT_STRUCTURE.md`, `DECISIONS.md` and two requirements documents. Everything else below is the **planned** layout. The staff page is the stock page. The public pages are the home page, the product list, the product page, the consultation forms, the experts page, the contact and location page, the articles list and the article page. The layout may be adjusted when each phase is built. **When a path is created, mark it as existing here in the same patch.**
 
@@ -29,7 +29,7 @@ pharmacy-site/
 │  ├─ pages/                     EXISTS (Expert, FaqItem and admin; home, experts and contact views)
 │  ├─ articles/                  EXISTS (Article and admin; the public list and article pages and the has_articles context processor)
 │  └─ staff_panel/               EXISTS (the stock page and its toggle; views, urls, tests, no models)
-├─ templates/                    EXISTS (base.html, partials/call_bar.html, pages/home.html, pages/experts.html, pages/contact.html, catalog/product_list.html, catalog/product_detail.html, catalog/product_not_found.html, consultations/form.html, consultations/thank_you.html, articles/article_list.html, articles/article_detail.html, articles/article_not_found.html, staff_panel/stock.html, staff_panel/_row.html; the rest PLANNED)
+├─ templates/                    EXISTS (base.html, partials/call_bar.html, pages/home.html, pages/experts.html, pages/contact.html, catalog/product_list.html, catalog/product_detail.html, catalog/product_not_found.html, consultations/form.html, consultations/thank_you.html, articles/article_list.html, articles/article_detail.html, articles/article_not_found.html, staff_panel/stock.html, staff_panel/_row.html, 404.html, 500.html; the rest PLANNED)
 ├─ static/                       EXISTS (css/, fonts/ and js/; img/ PLANNED)
 ├─ media/                        PLANNED (not in Git)
 ├─ tests/                        PLANNED
@@ -69,7 +69,7 @@ Project-level Django configuration. No business logic. All of it exists since ph
 | `config/settings/base.py` | Settings shared by all environments: installed apps, middleware, templates, static and media, Persian locale, time zone, the configurable admin path, and the two Telegram settings (D42). Reads a local `.env` through django-environ (D25). |
 | `config/settings/dev.py` | Local development: debug on, a throwaway secret key, local PostgreSQL by default. |
 | `config/settings/prod.py` | Production: debug off, HTTPS-only cookies, HSTS, `CLIENT_IP_HEADER` for the form limit, and every secret or host setting required from the environment (it refuses to start if one is missing). |
-| `config/urls.py` | Top-level URL routing. Includes each app's URLs, the non-default admin URL, and, since phase 4, task 1, `apps.core.urls` at `/click/` for tap counting (D44) and, since phase 4, task 3, `apps.articles.urls` at `/articles/` (D46). |
+| `config/urls.py` | Top-level URL routing. Includes each app's URLs, the non-default admin URL, and, since phase 4, task 1, `apps.core.urls` at `/click/` for tap counting (D44) and, since phase 4, task 3, `apps.articles.urls` at `/articles/` (D46). With `DEBUG` on only, also the preview routes `/__errors__/404/` and `/__errors__/500/` (D49). |
 | `config/__init__.py`, `config/settings/__init__.py` | Empty. They make the folders Python packages. |
 | `config/wsgi.py` | Entry point for Gunicorn. Defaults to the prod settings. |
 | `config/asgi.py` | Standard Django file, kept for completeness. |
@@ -103,6 +103,7 @@ Shared things used by the whole site. It is a Django app since task 5 and is lis
 - `templatetags/persian.py`: EXISTS. `persian_digits` (task 3; 12 becomes ۱۲, used for the result count on the product list) and `jalali_date` (task 4; a stored Gregorian date to Jalali Persian digits, `۱۴۰۴/۰۱/۰۱`, built on `jalali.py` from task 8). Tested in `tests/test_templatetags.py`.
 - `templatetags/clicks.py`: EXISTS (phase 4, task 1, D44). `{% load clicks %}{% click_url 'call' %}`: the href for a tracked button, built from the current request's path.
 - `tests/test_click_tracking.py`: EXISTS (phase 4, task 1). `ClickEvent`, the redirect view for every kind (including an empty setting and an unknown kind), the template tag (including percent-encoding a Persian path), and the read-only admin.
+- `tests/test_error_pages.py`: EXISTS (phase 4, task 5). The 404 page (menu, call bar, tracked link with the missing path, the button only from 48rem up, the header's call button left off (and kept on other pages), the label gap and left-to-right number, even spacing, a Persian path, very long paths, no echoed markup, the friendly product and article pages left alone), the 500 page (a real crash through Django's handler, zero queries, standalone, the three actions and the leaf, inline critical styles, no technical detail, the typed-in number pinned to the settings default) and the DEBUG-only preview routes.
 
 ### `apps/catalog/`
 
@@ -172,14 +173,15 @@ Django templates, all in Persian and RTL.
 
 | Path | Purpose |
 |---|---|
-| `base.html` | EXISTS. Page shell (the header menu is a `nav` block that the home page empties): `<html lang="fa" dir="rtl">`, a sticky header (it leaves on scroll down and returns on scroll up, D48) with the text logo, links to the product list, the experts page, the consultation forms and the contact page (and the articles list once something is published), a call button (wide screens), footer with address and hours (no phone number, the call bar and the header button carry it), and the call bar. |
+| `base.html` | EXISTS. Page shell (the header menu is a `nav` block that the home page empties, and the header's call button is a `header_call` block that the 404 page empties): `<html lang="fa" dir="rtl">`, a sticky header (it leaves on scroll down and returns on scroll up, D48) with the text logo, links to the product list, the experts page, the consultation forms and the contact page (and the articles list once something is published), a call button (wide screens), footer with address and hours (no phone number, the call bar and the header button carry it), and the call bar. |
 | `partials/` | `call_bar.html` EXISTS: the bar fixed to the bottom of the screen on phones. The message buttons are not a partial, they live in `pages/contact.html` (task 3). PLANNED: form field, messages. |
 | `catalog/` | `product_list.html` (task 3), `product_detail.html` and `product_not_found.html` (task 4) EXIST. |
 | `consultations/` | `form.html` and `thank_you.html` EXIST (phase 3, task 1); neither shows anything about the notification (D42). PLANNED: staff inbox. |
-| `pages/` | `home.html` EXISTS as the real home page (phase 4, task 2, D45): a one-line pitch and four cards linking to the products, experts, consultation and contact pages. It empties `base.html`'s `nav` block, so the header menu is hidden on this page only. `experts.html` and `contact.html` EXIST (phase 3, task 3, D43). No FAQ template is planned. |
+| `pages/` | `home.html` EXISTS as the real home page (phase 4, task 2, D45): a one-line pitch and four cards linking to the products, experts, consultation and contact pages, plus, once an article is published, a full-width articles card under them (`tests/test_home_articles_card.py`). It empties `base.html`'s `nav` block, so the header menu is hidden on this page only. `experts.html` and `contact.html` EXIST (phase 3, task 3, D43). No FAQ template is planned. |
 | `articles/` | `article_list.html`, `article_detail.html` and `article_not_found.html` EXIST (phase 4, task 3, D46). |
 | `staff_panel/` | `stock.html` (the page: search box, count, list, empty state; it empties the `nav` block and is `noindex`) and `_row.html` (one product row, used by the page and sent alone to the script after a tap) EXIST (phase 4, task 4, D47). |
-| `404.html`, `500.html` | PLANNED. Error pages in the same style as the site. |
+| `404.html` | EXISTS (phase 4, task 5, D49). Extends `base.html`, so it has the menu, the call bar and the site settings. A card with a leaf icon, a message, the tracked call button (from 48rem up, phones have the bar; the header's own call button is left off this page) and quiet links to the products and the home page. Found by Django by name, with `DEBUG` off. |
+| `500.html` | EXISTS (phase 4, task 5, D49). Standalone: extends nothing, no context variables, no queries, no tracked link, no reversed address. The typed-in store number as a plain `tel:` link (edit it here when the number changes), a try-again link, a home link, the same leaf; `site.css` linked for the font and an inline style element for the critical look. Django renders it with no context. |
 
 ## 7. `static/`
 
