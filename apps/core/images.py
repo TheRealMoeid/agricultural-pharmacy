@@ -35,6 +35,10 @@ MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 # is 12_000_000; this leaves room for much larger cameras.
 MAX_PIXELS = 40_000_000
 ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
+# Shown when the file cannot be opened as one of the allowed formats. Pillow
+# cannot tell "not an image" from "an image of another format" once the
+# formats are restricted, so one message says both.
+NOT_AN_IMAGE = "این فایل تصویر معتبری نیست. فقط تصویر jpg، png یا webp پذیرفته می‌شود."
 
 # The numbers behind D31. Sizes in pixels (longest side) and bytes.
 DEFAULT_MAX_SIDE = 800
@@ -68,11 +72,13 @@ def _open(file) -> Image.Image:
             f"حجم تصویر بیشتر از {MAX_UPLOAD_BYTES // (1024 * 1024)} مگابایت است."
         )
     try:
-        image = Image.open(file)
-    except Exception:  # unreadable, unknown format, or a decompression bomb
-        raise ImageRejected("این فایل تصویر معتبری نیست.") from None
+        # Only the allowed formats are tried, so the header parsers of other
+        # formats (GIF, TIFF, XBM, PSD...) never run on an upload.
+        image = Image.open(file, formats=sorted(ALLOWED_FORMATS))
+    except Exception:  # unreadable, another format, or a decompression bomb
+        raise ImageRejected(NOT_AN_IMAGE) from None
     if image.format not in ALLOWED_FORMATS:
-        raise ImageRejected("فقط تصویر jpg، png یا webp پذیرفته می‌شود.")
+        raise ImageRejected(NOT_AN_IMAGE)  # kept as a second guard
     if image.width * image.height > MAX_PIXELS:
         raise ImageRejected("ابعاد تصویر بیش از حد بزرگ است.")
     return image
