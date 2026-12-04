@@ -2,7 +2,7 @@
 
 Architecture of the agricultural pharmacy website. This document describes what was agreed in the technical plan and says clearly which parts are settled, which are planned detail, and which are still open. Where a component is partly built, its section says what exists.
 
-Last updated: 2026-11-30 (phase 4, task 5; only the staff panel section, the stock flow, security, the frontend section, deployment and the decision index were brought up to date, the rest still describes phase 3)
+Last updated: 2026-12-03 (phase 4, task 5b; the images and security notes and the decision index were brought up to date for the Pillow upgrade, the rest is as of the 2026-11-30 update)
 
 Status tags:
 
@@ -37,10 +37,10 @@ Who uses it:
 | Interactivity | Small amount of vanilla JS or HTMX | CONFIRMED (D1) |
 | Font | Vazirmatn, self-hosted, cut down, two weights | CONFIRMED (D37) |
 | Admin | Django admin plus a custom mobile stock page | CONFIRMED (D2) |
-| Images | Resized and converted to WebP on upload | CONFIRMED |
+| Images | Pillow 13 (`Pillow>=13.0.0,<14`): checked, resized and converted to WebP on upload; only JPEG, PNG and WebP are opened | CONFIRMED (D31, D50) |
 | Web server | Nginx in front of Gunicorn | PLANNED |
 | Packaging | Docker Compose (Nginx, Django/Gunicorn, PostgreSQL) | PLANNED |
-| Python and Django versions | Python 3.13, Django 5.2 LTS. Move to newer versions when they are ready | CONFIRMED (D18) |
+| Python and Django versions | Python 3.13 or newer (development runs 3.14), Django 5.2 LTS. Move to newer versions when they are ready | CONFIRMED (D18, D50) |
 | Dependency tooling | pip with `requirements/` files | CONFIRMED (D19) |
 | Local development | Django in a virtualenv, PostgreSQL in Docker Compose | CONFIRMED (D21) |
 | Testing | pytest with pytest-django. Browser smoke tests with Playwright come later | CONFIRMED (pytest is in place) |
@@ -243,7 +243,8 @@ Mostly **[CONFIRMED]** as part of the approved plan (D12, D17); the exact settin
 - Admin on a non-default URL, strong passwords, two kinds of account: Moeid as superuser, Habibollah as limited staff. Habibollah's account is staff with the "Can change product" permission, which is what the stock page (D47) requires; the rest of his admin permissions are set by hand when his account is made.
 - Forms: honeypot, per-IP rate limiting, Iranian mobile number validation, length limits. No Google reCAPTCHA because it often fails from Iran (D12). Built in phase 3, task 1 (D41). Behind Nginx the limit tells visitors apart by the header named in `CLIENT_IP_HEADER` (production default `HTTP_X_REAL_IP`).
 - Customer phone numbers are personal data. They appear only to logged-in staff, never on public pages, never in logs.
-- Upload validation for type and size. Images are re-encoded on upload.
+- Upload validation for type and size. Images are re-encoded on upload. Pillow only opens JPEG, PNG and WebP (`formats=` in `apps/core/images.py`), so the readers for other formats never run on an upload (D50). Uploads come only from logged-in staff through the admin; no public form takes a file.
+- Dependencies: Pillow is the package that reads untrusted files, so it is kept on a patched release. When Dependabot reports an alert, the lower bound in `requirements/` is raised to the fixed version (D50).
 - Secrets live in environment variables, never in the repository.
 - Daily backups of database and media to somewhere other than the web server. One restore is tested before launch (D17).
 
@@ -338,6 +339,7 @@ Many visitors are in villages with weak mobile coverage (Moeid, 2026-10-25), so 
 | D47 | Staff stock page at `/staff/stock/`: staff with the change-product permission, search, one button per product that posts the wanted state, works without JavaScript and is sped up by a small script | CONFIRMED |
 | D48 | Sticky header on every page that leaves on scroll down and returns on a small scroll up, by a small script; without it the header stays visible | CONFIRMED |
 | D49 | Site-styled error pages by Django's convention: `404.html` extends the base template, `500.html` is standalone with the store number typed in and inline fallback styles; dev-only preview routes | PROPOSED in phase 4, task 5, CONFIRMED once merged |
+| D50 | Pillow 13 or newer, kept on a patched release; uploads are opened with only JPEG, PNG and WebP enabled; one combined message for "not an image" and "wrong format"; supported Python is 3.13 or newer | CONFIRMED |
 
 ## 15. Out of scope and future ideas
 

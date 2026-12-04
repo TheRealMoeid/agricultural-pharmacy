@@ -25,7 +25,7 @@ With either value left empty or missing, nothing is sent: the request is still s
 
 ## Running it locally
 
-You need Python 3.13, Git, and Docker (Docker Desktop on Windows or macOS). Django runs on your machine in a virtualenv, and only PostgreSQL runs in Docker.
+You need Python 3.13 or newer (3.14 works too), Git, and Docker (Docker Desktop on Windows or macOS). Django runs on your machine in a virtualenv, and only PostgreSQL runs in Docker.
 
 ```
 python -m venv .venv

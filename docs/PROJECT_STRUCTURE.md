@@ -2,7 +2,7 @@
 
 What each file and directory in the repository is for.
 
-Last updated: 2026-11-30 (phase 4, task 5)
+Last updated: 2026-12-03 (phase 4, task 5b)
 
 **Current state:** the repository contains `.gitignore`, `.gitattributes`, `README.md`, `CHANGELOG.md`, `.env.example`, `manage.py`, `compose.yml` and `pytest.ini` at the root, the Django skeleton (`config/`, `requirements/`), the `apps/core` app (text and phone helpers, the Jalali conversion, the image pipeline, `SiteSettings` with its admin, context processor and map image, and the `ClickEvent` tap counter with its redirect-through view and template tag), `apps/catalog` with `ProductType`, `Crop`, `Pest` and `Product`, each with admin, plus the search and the two catalog pages, `apps/pages` with `Expert` and `FaqItem`, their admin, and the home, experts and contact views, `apps/consultations` with `ConsultationRequest`, its admin inbox, the two public forms and the Telegram notifier, `apps/articles` with `Article`, its admin, the public article list and article pages and the context processor behind the menu link, `apps/staff_panel` with the stock page (views, urls, no models), and the documentation in `docs/`: `CLAUDE.md`, `ARCHITECTURE.md`, `PROJECT_STRUCTURE.md`, `DECISIONS.md` and two requirements documents. Everything else below is the **planned** layout. The staff page is the stock page. The public pages are the home page, the product list, the product page, the consultation forms, the experts page, the contact and location page, the articles list and the article page. The layout may be adjusted when each phase is built. **When a path is created, mark it as existing here in the same patch.**
 
@@ -104,6 +104,7 @@ Shared things used by the whole site. It is a Django app since task 5 and is lis
 - `templatetags/clicks.py`: EXISTS (phase 4, task 1, D44). `{% load clicks %}{% click_url 'call' %}`: the href for a tracked button, built from the current request's path.
 - `tests/test_click_tracking.py`: EXISTS (phase 4, task 1). `ClickEvent`, the redirect view for every kind (including an empty setting and an unknown kind), the template tag (including percent-encoding a Persian path), and the read-only admin.
 - `tests/test_error_pages.py`: EXISTS (phase 4, task 5). The 404 page (menu, call bar, tracked link with the missing path, the button only from 48rem up, the header's call button left off (and kept on other pages), the label gap and left-to-right number, even spacing, a Persian path, very long paths, no echoed markup, the friendly product and article pages left alone), the 500 page (a real crash through Django's handler, zero queries, standalone, the three actions and the leaf, inline critical styles, no technical detail, the typed-in number pinned to the settings default) and the DEBUG-only preview routes.
+- `tests/test_images_formats.py`: EXISTS (phase 4, task 5b, D50). `Image.open()` is given only JPEG, PNG and WebP; the three formats still load; GIF, BMP, TIFF and a file that looks like an XBM get the one combined message. No crafted or malicious files.
 
 ### `apps/catalog/`
 

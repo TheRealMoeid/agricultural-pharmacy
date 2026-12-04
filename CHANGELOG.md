@@ -4,6 +4,15 @@ What changed in each merged task, newest first.
 
 ## Unreleased
 
+### 2026-12-03 — Phase 4, task 5b: Pillow 13 and the format whitelist
+
+- Dependabot reported 56 alerts, all on Pillow 11.3.0 (5 of them critical, one in the JPEG decoder). No Pillow 12 release fixes all of them; 13.0.0 does. `requirements/base.txt` now asks for `Pillow>=13.0.0,<14`. Proposed D50.
+- `apps/core/images.py` opens uploads with `Image.open(file, formats=sorted(ALLOWED_FORMATS))`, so Pillow only tries the JPEG, PNG and WebP readers. Before, it tried every format it knows, and the header parser of GIF, TIFF, XBM and others ran before our format check. A GIF, BMP or TIFF now fails at open, so the two messages ("not a valid image" and "only jpg, png or webp") became one, `NOT_AN_IMAGE`, which says both.
+- Django's own admin image field still opens an upload with all formats before our validator runs. Replacing it is a possible follow-up and is not part of this task.
+- 8 new tests in `apps/core/tests/test_images_formats.py`. The whole suite passes on Pillow 13.0.0, Django 5.2.20 and Python 3.14.7 (995 tests); the photo size budgets needed no change. Dependabot should close the alerts after it rescans `main`.
+- Python: the project is now developed on 3.14. The docs say "3.13 or newer" instead of 3.13; D18 is otherwise unchanged.
+- Follow-ups, not part of this task: D49 (the 404 and 500 pages) is still listed as proposed in `docs/DECISIONS.md` and `docs/CLAUDE.md` although task 5 is merged; `docs/CLAUDE.md`, section 10, still tells Moeid to apply task 5.
+
 ### 2026-11-30 — Phase 4, task 5: site-styled 404 and 500 pages
 
 - Added `templates/404.html` and `templates/500.html`, found by Django by name (no handlers, no settings). Proposed D49.
