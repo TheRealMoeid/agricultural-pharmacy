@@ -80,8 +80,11 @@ class ProductAdmin(admin.ModelAdmin):
     fieldsets = (
         (None, {"fields": ("trade_name", "generic_name", "slug", "product_type", "photo")}),
         ("مصرف", {"fields": ("usage", "dosage", "timing")}),
+        ("ترکیبات", {"fields": ("composition",)}),
         ("تولیدکننده", {"fields": ("manufacturer", "importer", "country_of_origin")}),
-        ("تاریخ‌ها", {"fields": ("production_date", "expiry_date")}),
+        # The expiry year and the shelf life are for packs that print only a
+        # year or "two years after production" (D52); the two dates stay Jalali.
+        ("تاریخ‌ها", {"fields": ("production_date", "expiry_date", "expiry_year", "shelf_life_months")}),
         ("جست‌وجو", {"fields": ("crops", "pests")}),
         ("وضعیت", {"fields": ("is_available",)}),
     )

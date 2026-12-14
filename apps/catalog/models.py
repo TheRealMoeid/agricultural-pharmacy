@@ -12,7 +12,10 @@ so they share the same care about spelling:
 - The slug is made from the name once, when the row is created, and then stays
   the same, so a link does not break if someone later fixes a spelling.
 """
+import calendar
+
 from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.text import slugify
 
@@ -160,6 +163,19 @@ def product_photo_path(instance: "Product", filename: str) -> str:
     return f"products/{filename}"
 
 
+def add_months(date, months: int):
+    """The date `months` calendar months after `date`.
+
+    A day that does not exist in the target month moves back to its last day
+    (31 January plus one month is the end of February).
+    """
+    index = date.year * 12 + (date.month - 1) + months
+    year, month = divmod(index, 12)
+    month += 1
+    day = min(date.day, calendar.monthrange(year, month)[1])
+    return date.replace(year=year, month=month, day=day)
+
+
 class Product(models.Model):
     """A single product in the catalog.
 
@@ -169,9 +185,15 @@ class Product(models.Model):
     the product. Dates are entered and stored as Gregorian in this task;
     Jalali entry in the admin is task 8 (D23).
 
-    Manufacturer, importer and country of origin are required plain-text
-    fields, one per product (D6, confirmed in round 3: every product names
-    the producer and importer companies and the country of origin).
+    Manufacturer and country of origin are required plain-text fields, one
+    per product (D6). The importer is optional since D52: a product made in
+    Iran has none.
+
+    Expiry can be known in four ways, shown in this order of preference: a full
+    date (`expiry_date`, which no longer needs a production date, D52), a date
+    worked out from the production date and `shelf_life_months`, a bare year as
+    printed on the pack (`expiry_year`), or only the shelf life ("two years
+    after production"). A date is never made up from a year.
 
     Whether products get a stored search key, the way the reference lists
     do, is decided in phase 2 together with `catalog/search.py` and the
@@ -203,7 +225,16 @@ class Product(models.Model):
     )
 
     usage = models.TextField("موارد مصرف", blank=True)
-    dosage = models.CharField("میزان مصرف", max_length=200, blank=True)
+    composition = models.TextField(
+        "ترکیبات و تجزیه ضمانت‌شده",
+        blank=True,
+        help_text="هر ترکیب یا درصد در یک خط، همان‌طور که روی بسته نوشته شده. مثلاً: پتاسیم محلول در آب 40%.",
+    )
+    dosage = models.TextField(
+        "میزان مصرف",
+        blank=True,
+        help_text="هر روش مصرف یا گروه محصول در یک خط، با واحد روی بسته. برای بازه عددی از «تا» استفاده کنید، مثلاً: ۴ تا ۶ کیلوگرم در هکتار.",
+    )
     timing = models.CharField("زمان مصرف", max_length=200, blank=True)
 
     photo = WebPImageField(
@@ -219,7 +250,12 @@ class Product(models.Model):
     )
 
     manufacturer = models.CharField("شرکت تولیدکننده", max_length=150)
-    importer = models.CharField("شرکت واردکننده", max_length=150)
+    importer = models.CharField(
+        "شرکت واردکننده",
+        max_length=150,
+        blank=True,
+        help_text="اگر محصول ساخت داخل است، خالی بگذارید.",
+    )
     country_of_origin = models.CharField("کشور سازنده", max_length=100)
 
     production_date = models.DateField(
@@ -233,6 +269,21 @@ class Product(models.Model):
         null=True,
         blank=True,
         help_text="به تقویم شمسی، مثلاً ۱۴۰۴/۰۱/۰۱. اگر خالی بماند، تاریخی روی صفحه محصول نمایش داده نمی‌شود.",
+    )
+
+    expiry_year = models.PositiveSmallIntegerField(
+        "سال انقضا (میلادی)",
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(2000), MaxValueValidator(2100)],
+        help_text="فقط وقتی روی بسته فقط سال نوشته شده، مثلاً 2028. سال میلادی بنویسید، نه شمسی. اگر تاریخ انقضای کامل را وارد کنید، این لازم نیست.",
+    )
+    shelf_life_months = models.PositiveSmallIntegerField(
+        "مدت اعتبار پس از تولید (ماه)",
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(1), MaxValueValidator(120)],
+        help_text="وقتی روی بسته نوشته «دو سال پس از تولید»، عدد 24 را بنویسید. اگر تاریخ تولید هم وارد شده باشد، تاریخ انقضا خودکار حساب و نمایش داده می‌شود.",
     )
 
     is_available = models.BooleanField("موجود است", default=True)
@@ -249,19 +300,6 @@ class Product(models.Model):
         ordering = ["trade_name"]
         verbose_name = "محصول"
         verbose_name_plural = "محصولات"
-        constraints = [
-            models.CheckConstraint(
-                # A product with only an expiry date (no production date) is an
-                # entry mistake worth catching early, not a real-world case:
-                # D7 is about both dates being absent, not one of the two.
-                condition=(
-                    models.Q(expiry_date__isnull=True)
-                    | models.Q(production_date__isnull=False)
-                ),
-                name="catalog_product_expiry_needs_production",
-                violation_error_message="اگر تاریخ انقضا وارد شده، تاریخ تولید هم باید وارد شود.",
-            ),
-        ]
 
     def __str__(self):
         return self.trade_name
@@ -272,11 +310,13 @@ class Product(models.Model):
         self.manufacturer = normalize_text(self.manufacturer)
         self.importer = normalize_text(self.importer)
         self.country_of_origin = normalize_text(self.country_of_origin)
-        self.dosage = normalize_text(self.dosage)
         self.timing = normalize_text(self.timing)
-        # usage can be multi-line, so only the letters are unified; whitespace
-        # and line breaks are left as typed (normalize_text() would flatten them).
+        # usage, composition and dosage can be multi-line, so only the letters
+        # are unified and the ends trimmed; line breaks inside are left as typed
+        # (normalize_text() would flatten them).
         self.usage = normalize_letters(self.usage)
+        self.composition = normalize_letters(self.composition).strip()
+        self.dosage = normalize_letters(self.dosage).strip()
 
     def _unique_slug(self) -> str:
         base = slugify(self.trade_name, allow_unicode=True)[:210] or "product"
@@ -290,8 +330,13 @@ class Product(models.Model):
     def clean(self):
         super().clean()
         self._normalize()
+        errors = {}
         if self.production_date and self.expiry_date and self.expiry_date <= self.production_date:
-            raise ValidationError({"expiry_date": "تاریخ انقضا باید بعد از تاریخ تولید باشد."})
+            errors["expiry_date"] = "تاریخ انقضا باید بعد از تاریخ تولید باشد."
+        if self.expiry_date and self.expiry_year and self.expiry_date.year != self.expiry_year:
+            errors["expiry_year"] = "سال انقضا با تاریخ انقضا نمی‌خواند. فقط یکی از این دو را وارد کنید، یا سال را درست کنید."
+        if errors:
+            raise ValidationError(errors)
 
     def save(self, *args, **kwargs):
         self._normalize()
@@ -301,4 +346,23 @@ class Product(models.Model):
 
     @property
     def has_dates(self) -> bool:
-        return bool(self.production_date or self.expiry_date)
+        return bool(
+            self.production_date or self.expiry_date or self.expiry_year or self.shelf_life_months
+        )
+
+    @property
+    def computed_expiry_date(self):
+        """Production date plus the shelf life, when there is no expiry date of its own."""
+        if self.expiry_date is None and self.production_date and self.shelf_life_months:
+            return add_months(self.production_date, self.shelf_life_months)
+        return None
+
+    @property
+    def shelf_life_text(self) -> str:
+        """"2 سال" or "18 ماه" (ASCII digits; templates turn them into Persian ones)."""
+        months = self.shelf_life_months
+        if not months:
+            return ""
+        if months % 12 == 0:
+            return f"{months // 12} سال"
+        return f"{months} ماه"

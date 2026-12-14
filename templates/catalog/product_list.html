@@ -35,7 +35,7 @@
         {% endif %}
       </div>
       <div class="flex flex-1 flex-col gap-1 p-3">
-        <h2 class="font-bold">{{ product.trade_name }}</h2>
+        <h2 class="font-bold">{{ product.trade_name|ltr_numbers }}</h2>
         <p class="text-sm text-stone-600">{{ product.generic_name }}</p>
         <p class="text-sm text-stone-600">{{ product.product_type.name }}</p>
         <p class="mt-auto pt-2">
