@@ -2,7 +2,7 @@
 
 Architecture of the agricultural pharmacy website. This document describes what was agreed in the technical plan and says clearly which parts are settled, which are planned detail, and which are still open. Where a component is partly built, its section says what exists.
 
-Last updated: 2026-12-03 (phase 4, task 5b; the images and security notes and the decision index were brought up to date for the Pillow upgrade, the rest is as of the 2026-11-30 update)
+Last updated: 2026-12-14 (phase 4, task 6b: product fields, D52)
 
 Status tags:
 
@@ -142,8 +142,9 @@ Planned fields. Types and constraints are finalized when the models are written 
 - Product type (foreign key, `PROTECT`, so an in-use type cannot be deleted)
 - Usage (multi-line text, letters unified but line breaks kept), dosage, timing (both optional)
 - Photo (optional; a `WebPImageField`: on save, checked and stored as WebP in two sizes, 800 px and a 320 px thumbnail for lists, each held to a size budget, D31). `product.photo.thumb_url` gives the thumbnail's URL.
-- Manufacturer, importer, country of origin (plain text, one per product, required — D28)
-- Production date, expiry date (both optional, stored as Gregorian; nothing shown if both are empty, D7). An expiry date requires a production date, and expiry must be strictly after it (D29), enforced at the database level with a friendly admin message.
+- Manufacturer and country of origin (plain text, required, D28); importer optional (D52)
+- Composition (optional, multi-line); dosage is multi-line (D52)
+- Production date, expiry date (both optional, stored as Gregorian; nothing shown if both are empty, D7). Expiry may stand alone, and must be after production when both are given. Without a full date there can be an expiry year or a shelf life in months (D52).
 - `is_available` (the only stock information; no quantity, no price). Defaults to available (D28).
 - Crops and pests (many-to-many)
 - Created and updated timestamps
@@ -199,7 +200,7 @@ Not in the model, on purpose: price, quantity, customer accounts, orders, batch 
 - A sticky call bar on mobile and a call button in the header on desktop, on every page. **[CONFIRMED]** Built in phase 2, task 1 (`templates/base.html` and `templates/partials/call_bar.html`). Layout uses the logical Tailwind utilities, so right to left is the default. The header also links to the product list (phase 2, task 3).
 - The header is sticky and leaves when the visitor scrolls down and returns when they scroll up a little, on every screen size (D48). `static/js/header.js` only toggles one class; without it the header stays in view. **[CONFIRMED]** Built in phase 4, task 4b.
 - Error pages (D49): `templates/404.html` extends the base template (menu, call bar and the tracked call button all work, because Django renders it with the request; the card's own call button shows from 48rem up, since phones have the bar, and the header's own call button is left off through the `header_call` block of the base template, so wide screens show only one); `templates/500.html` is standalone: no database access, no context variables, no reversed addresses, a typed-in `tel:` number (editing the store number in the admin means editing this file too), a try-again link with an empty `href`, a home link `/`, and inline critical styles in case `site.css` fails. Both are found by name, with `DEBUG` off. In development, `/__errors__/404/` and `/__errors__/500/` show them. The 400, 403 and CSRF pages are not styled yet. **[CONFIRMED]** Built in phase 4, task 5.
-- Store logo in the header. A styled text placeholder until Moeid's SVG is ready (D14). **[CONFIRMED]**
+- Store logo in the header: the emblem beside the store name, which stays real text. The emblem is a decorative background, not an image element, and is also the tab icon (transparent PNG, with an opaque touch icon for iPhones). The full logo with the store name is not shown anywhere yet (D14, D51). **[CONFIRMED]** Built in phase 4, task 6a.
 - No requests to other websites: font, scripts and images are all served by us. **[CONFIRMED]**
 - Lazy-loaded images (built on the product list, phase 2, task 3), small CSS bundle. **[PLANNED]**
 - Map: static image plus links, no embed (D10). **[CONFIRMED]**
@@ -338,8 +339,10 @@ Many visitors are in villages with weak mobile coverage (Moeid, 2026-10-25), so 
 | D46 | Public articles pages: list with season chips, article page, friendly not-found page, menu and home links only once something is published | CONFIRMED |
 | D47 | Staff stock page at `/staff/stock/`: staff with the change-product permission, search, one button per product that posts the wanted state, works without JavaScript and is sped up by a small script | CONFIRMED |
 | D48 | Sticky header on every page that leaves on scroll down and returns on a small scroll up, by a small script; without it the header stays visible | CONFIRMED |
-| D49 | Site-styled error pages by Django's convention: `404.html` extends the base template, `500.html` is standalone with the store number typed in and inline fallback styles; dev-only preview routes | PROPOSED in phase 4, task 5, CONFIRMED once merged |
+| D49 | Site-styled error pages by Django's convention: `404.html` extends the base template, `500.html` is standalone with the store number typed in and inline fallback styles; dev-only preview routes | CONFIRMED |
 | D50 | Pillow 13 or newer, kept on a patched release; uploads are opened with only JPEG, PNG and WebP enabled; one combined message for "not an image" and "wrong format"; supported Python is 3.13 or newer | CONFIRMED |
+| D51 | The emblem as header logo (a decorative background beside the store name) and tab icon (transparent PNG, opaque touch icon), a default page description, and a `/favicon.ico` redirect | PROPOSED in phase 4, task 6a, CONFIRMED once merged |
+| D52 | Product fields fitted to the real product notes | PROPOSED in phase 4, task 6b, CONFIRMED once merged |
 
 ## 15. Out of scope and future ideas
 

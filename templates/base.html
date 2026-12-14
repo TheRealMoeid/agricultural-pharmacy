@@ -4,6 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ site.store_name }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{{ site.store_name }} در گنبدکاووس: فروش سموم و کودهای تقویتی کشاورزی، همراه با مشاوره رایگان کارشناسان.{% endblock %}">
+  {# The tab icon has a transparent background, so it blends in with any tab colour. The touch icon is opaque: iPhones fill transparency with black. #}
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/favicon-32.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
   {# Only the regular weight is preloaded: it is on every page. Same site, so no extra connection. #}
   <link rel="preload" href="{% static 'fonts/Vazirmatn-Regular.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
@@ -15,8 +19,11 @@
   <header id="site-header" data-hide="-translate-y-full" class="sticky top-0 z-10 border-b border-stone-200 bg-white transition-transform motion-reduce:transition-none">
     <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-        {# Text logo until the SVG is ready (D14). #}
-        <a href="{% url 'pages:home' %}" class="text-lg font-bold text-brand-700">{{ site.store_name }}</a>
+        {# The emblem is decoration only: the store name beside it is the real text, so it is drawn as a background and not as an image with alt text (D51). #}
+        <a href="{% url 'pages:home' %}" class="flex items-center gap-2 text-lg font-bold text-brand-700">
+          <span aria-hidden="true" class="shrink-0" style="width:1.875rem;height:2.5rem;background:url({% static 'img/logo-emblem.webp' %}) center/contain no-repeat"></span>
+          {{ site.store_name }}
+        </a>
         {# The home page overrides this block with nothing: it has its own cards for these links. #}
         {% block nav %}
         <a href="{% url 'catalog:product_list' %}" class="py-2 font-bold text-stone-900 hover:text-brand-700">محصولات</a>

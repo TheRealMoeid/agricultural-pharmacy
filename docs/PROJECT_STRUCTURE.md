@@ -2,7 +2,7 @@
 
 What each file and directory in the repository is for.
 
-Last updated: 2026-12-03 (phase 4, task 5b)
+Last updated: 2026-12-14 (phase 4, task 6b)
 
 **Current state:** the repository contains `.gitignore`, `.gitattributes`, `README.md`, `CHANGELOG.md`, `.env.example`, `manage.py`, `compose.yml` and `pytest.ini` at the root, the Django skeleton (`config/`, `requirements/`), the `apps/core` app (text and phone helpers, the Jalali conversion, the image pipeline, `SiteSettings` with its admin, context processor and map image, and the `ClickEvent` tap counter with its redirect-through view and template tag), `apps/catalog` with `ProductType`, `Crop`, `Pest` and `Product`, each with admin, plus the search and the two catalog pages, `apps/pages` with `Expert` and `FaqItem`, their admin, and the home, experts and contact views, `apps/consultations` with `ConsultationRequest`, its admin inbox, the two public forms and the Telegram notifier, `apps/articles` with `Article`, its admin, the public article list and article pages and the context processor behind the menu link, `apps/staff_panel` with the stock page (views, urls, no models), and the documentation in `docs/`: `CLAUDE.md`, `ARCHITECTURE.md`, `PROJECT_STRUCTURE.md`, `DECISIONS.md` and two requirements documents. Everything else below is the **planned** layout. The staff page is the stock page. The public pages are the home page, the product list, the product page, the consultation forms, the experts page, the contact and location page, the articles list and the article page. The layout may be adjusted when each phase is built. **When a path is created, mark it as existing here in the same patch.**
 
@@ -30,7 +30,7 @@ pharmacy-site/
 │  ├─ articles/                  EXISTS (Article and admin; the public list and article pages and the has_articles context processor)
 │  └─ staff_panel/               EXISTS (the stock page and its toggle; views, urls, tests, no models)
 ├─ templates/                    EXISTS (base.html, partials/call_bar.html, pages/home.html, pages/experts.html, pages/contact.html, catalog/product_list.html, catalog/product_detail.html, catalog/product_not_found.html, consultations/form.html, consultations/thank_you.html, articles/article_list.html, articles/article_detail.html, articles/article_not_found.html, staff_panel/stock.html, staff_panel/_row.html, 404.html, 500.html; the rest PLANNED)
-├─ static/                       EXISTS (css/, fonts/ and js/; img/ PLANNED)
+├─ static/                       EXISTS (css/, fonts/, img/ and js/)
 ├─ media/                        PLANNED (not in Git)
 ├─ tests/                        PLANNED
 ├─ docker/                       PLANNED
@@ -69,7 +69,7 @@ Project-level Django configuration. No business logic. All of it exists since ph
 | `config/settings/base.py` | Settings shared by all environments: installed apps, middleware, templates, static and media, Persian locale, time zone, the configurable admin path, and the two Telegram settings (D42). Reads a local `.env` through django-environ (D25). |
 | `config/settings/dev.py` | Local development: debug on, a throwaway secret key, local PostgreSQL by default. |
 | `config/settings/prod.py` | Production: debug off, HTTPS-only cookies, HSTS, `CLIENT_IP_HEADER` for the form limit, and every secret or host setting required from the environment (it refuses to start if one is missing). |
-| `config/urls.py` | Top-level URL routing. Includes each app's URLs, the non-default admin URL, and, since phase 4, task 1, `apps.core.urls` at `/click/` for tap counting (D44) and, since phase 4, task 3, `apps.articles.urls` at `/articles/` (D46). With `DEBUG` on only, also the preview routes `/__errors__/404/` and `/__errors__/500/` (D49). |
+| `config/urls.py` | Top-level URL routing. Includes each app's URLs, the non-default admin URL, and, since phase 4, task 1, `apps.core.urls` at `/click/` for tap counting (D44) and, since phase 4, task 3, `apps.articles.urls` at `/articles/` (D46). With `DEBUG` on only, also the preview routes `/__errors__/404/` and `/__errors__/500/` (D49). Since phase 4, task 6a, `/favicon.ico` redirects (302) to the tab icon (D51). |
 | `config/__init__.py`, `config/settings/__init__.py` | Empty. They make the folders Python packages. |
 | `config/wsgi.py` | Entry point for Gunicorn. Defaults to the prod settings. |
 | `config/asgi.py` | Standard Django file, kept for completeness. |
@@ -105,6 +105,7 @@ Shared things used by the whole site. It is a Django app since task 5 and is lis
 - `tests/test_click_tracking.py`: EXISTS (phase 4, task 1). `ClickEvent`, the redirect view for every kind (including an empty setting and an unknown kind), the template tag (including percent-encoding a Persian path), and the read-only admin.
 - `tests/test_error_pages.py`: EXISTS (phase 4, task 5). The 404 page (menu, call bar, tracked link with the missing path, the button only from 48rem up, the header's call button left off (and kept on other pages), the label gap and left-to-right number, even spacing, a Persian path, very long paths, no echoed markup, the friendly product and article pages left alone), the 500 page (a real crash through Django's handler, zero queries, standalone, the three actions and the leaf, inline critical styles, no technical detail, the typed-in number pinned to the settings default) and the DEBUG-only preview routes.
 - `tests/test_images_formats.py`: EXISTS (phase 4, task 5b, D50). `Image.open()` is given only JPEG, PNG and WebP; the three formats still load; GIF, BMP, TIFF and a file that looks like an XBM get the one combined message. No crafted or malicious files.
+- `tests/test_branding.py`: EXISTS (phase 4, task 6a, D51). The three image files (formats, transparent or opaque, size guards), the header box matching the emblem's shape, the tab icon and touch icon links and one description on seven pages, the emblem only in the header (and not an `<img>`), and the `/favicon.ico` redirect.
 
 ### `apps/catalog/`
 
@@ -113,8 +114,8 @@ Products and how people find them. It is a Django app since task 6 and is listed
 - `apps.py`: EXISTS. App configuration.
 - `models.py`: `ProductType`, `Crop` and `Pest` EXIST, built on two shared abstract bases (`ReferenceItem`, `SearchTag`). `Product` EXISTS since task 7.
 - `admin.py`: EXISTS. The three reference lists have a search box that ignores typing style; `Product` has filters, a dual-list widget for crops and pests, and a plain search box.
-- `migrations/`: EXISTS. `0001_initial.py` creates the three reference tables, `0002_product.py` creates `Product`, `0003` and `0004` adjust its date and photo fields.
-- `tests/`: EXISTS. `test_models.py`, `test_admin.py` (reference lists), `test_product.py`, `test_product_admin.py`, `test_product_jalali_admin.py` (task 8), `test_product_photo.py` (task 9) and `conftest.py` with shared fixtures (all use the database).
+- `migrations/`: EXISTS. `0001_initial.py` creates the three reference tables, `0002_product.py` creates `Product`, `0003` and `0004` adjust its date and photo fields, `0005_real_product_data` fits it to the real products (D52).
+- `tests/`: EXISTS. `test_models.py`, `test_admin.py` (reference lists), `test_product.py`, `test_product_admin.py`, `test_product_jalali_admin.py` (task 8), `test_product_photo.py` (task 9) `test_product_real_data.py` (task 6b, D52) and `conftest.py` with shared fixtures (all use the database).
 - `search.py`: EXISTS (phase 2, task 2, D38). `search(query, products=None)`: Persian-aware, every word of the query has to match somewhere, ranked (trade/generic name, then usage text, then crop/pest names and alternates). Kept separate from views, as planned, so it is tested on its own, with no database-level search feature needed at this catalog's size.
 - `tests/test_search.py`: EXISTS (phase 2, task 2). Typing style, ranking, the starting-queryset argument, and a query-count check that guards the crops/pests prefetch.
 - `views.py` and `urls.py`: EXISTS. `product_list` (task 3, D39) and `product_detail` (task 4, D40) at `/products/` and `/products/<str:slug>/`, namespace `catalog`. `product_detail` renders `catalog/product_not_found.html` (HTTP 404) for a missing or mistyped slug instead of Django's bare one.
@@ -174,7 +175,7 @@ Django templates, all in Persian and RTL.
 
 | Path | Purpose |
 |---|---|
-| `base.html` | EXISTS. Page shell (the header menu is a `nav` block that the home page empties, and the header's call button is a `header_call` block that the 404 page empties): `<html lang="fa" dir="rtl">`, a sticky header (it leaves on scroll down and returns on scroll up, D48) with the text logo, links to the product list, the experts page, the consultation forms and the contact page (and the articles list once something is published), a call button (wide screens), footer with address and hours (no phone number, the call bar and the header button carry it), and the call bar. |
+| `base.html` | EXISTS. Page shell (the header menu is a `nav` block that the home page empties, and the header's call button is a `header_call` block that the 404 page empties): `<html lang="fa" dir="rtl">`, a sticky header (it leaves on scroll down and returns on scroll up, D48) with the text logo, links to the product list, the experts page, the consultation forms and the contact page (and the articles list once something is published), a call button (wide screens), footer with address and hours (no phone number, the call bar and the header button carry it), and the call bar. Since phase 4, task 6a (D51) the header has the store emblem beside the store name (a decorative background span, not an image), and the head has a `meta_description` block and the tab icon and touch icon links. |
 | `partials/` | `call_bar.html` EXISTS: the bar fixed to the bottom of the screen on phones. The message buttons are not a partial, they live in `pages/contact.html` (task 3). PLANNED: form field, messages. |
 | `catalog/` | `product_list.html` (task 3), `product_detail.html` and `product_not_found.html` (task 4) EXIST. |
 | `consultations/` | `form.html` and `thank_you.html` EXIST (phase 3, task 1); neither shows anything about the notification (D42). PLANNED: staff inbox. |
@@ -193,7 +194,7 @@ Files we ship ourselves. Nothing is loaded from other websites.
 | `static/css/` | EXISTS. `input.css` is the Tailwind input (theme, the two `@font-face` rules, only `templates/` scanned). `site.css` is the built, minified result and **is committed** (D36), so nothing needs to build it on the server. Rebuild with `python scripts/tailwind.py build`. |
 | `static/js/` | EXISTS. `header.js` (phase 4, task 4b, D48): plain ES5 that hides the sticky header when the visitor scrolls down and shows it when they scroll up a little; the header works without it. `stock.js` (phase 4, task 4, D47): plain ES5 that sends the stock page's button forms in the background and swaps in the row the server returns; the page works without it. Button tap counting (D44) needed no script: it is a server-side redirect. |
 | `static/fonts/` | EXISTS. `Vazirmatn-Regular.woff2` and `Vazirmatn-Bold.woff2`, cut down by `scripts/subset_fonts.py` (D37), and `OFL.txt`, the font's license, which has to stay with them. |
-| `static/img/` | PLANNED. Logo (text placeholder first, then Moeid's SVG), icons, and placeholder images. The map image is not here: it is uploaded through the admin and lands in `media/map/` (D43). |
+| `static/img/` | EXISTS (phase 4, task 6a, D51). `logo-emblem.webp` (the header emblem), `favicon-32.png` (transparent) and `apple-touch-icon.png` (opaque white), all cut from the supplied logo PNG. The full logo with the store name is not used yet. The map image is not here: it is uploaded through the admin and lands in `media/map/` (D43). |
 
 ## 8. `media/` (not in Git)
 

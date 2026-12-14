@@ -7,11 +7,18 @@ production.
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
+from django.templatetags.static import static as static_url
 from django.urls import include, path
 from django.views import defaults as error_views
+from django.views.generic import RedirectView
 
 urlpatterns = [
     path(settings.ADMIN_URL, admin.site.urls),
+    # Browsers and crawlers ask for /favicon.ico on their own. Send them to the
+    # tab icon instead of drawing the 404 page for each of them (D51). A plain
+    # redirect, not a permanent one: browsers keep those forever, and the icon
+    # file may get a new name one day.
+    path("favicon.ico", RedirectView.as_view(url=static_url("img/favicon-32.png"), permanent=False)),
     path("click/", include("apps.core.urls")),
     path("products/", include("apps.catalog.urls")),
     path("consultation/", include("apps.consultations.urls")),
