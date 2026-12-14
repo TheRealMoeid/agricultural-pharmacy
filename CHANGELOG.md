@@ -4,6 +4,25 @@ What changed in each merged task, newest first.
 
 ## Unreleased
 
+### 2026-12-14 — Phase 4, task 6b: fit products to the real product notes
+
+- Product fields fit the real product notes: the expiry date no longer needs a production date (replaces that part of D29); optional expiry year (Gregorian) and shelf life in months, with the expiry date worked out only when the production date is also entered; importer optional (changes D28); optional composition text; dosage keeps its line breaks and ranges are typed with «تا»; the Jalali fields get no year-range check; runs of numbers such as 0-46-40 are displayed left to right. Proposed D52.
+- Migration `catalog/0005_real_product_data` drops the expiry-needs-production constraint and adds `composition`, `expiry_year` and `shelf_life_months`.
+- Composition is not part of the public search; adding it would change D38.
+- New tests in `apps/catalog/tests/test_product_real_data.py`; two tests in `test_product.py` that pinned the old rules were removed or changed.
+
+### 2026-12-06 — Phase 4, task 6a: logo, favicon and page description
+
+- The store emblem (mortar and pestle with wheat and canola, from the logo PNG, which the father approved as it is) is now in the header next to the store name, and is the tab icon. Proposed D51.
+- Three new files in `static/img/`: `logo-emblem.webp` (84 x 112 px, lossy WebP with alpha), `favicon-32.png` (transparent, so it blends in with any tab colour) and `apple-touch-icon.png` (180 px, opaque white, because iPhones fill transparency with black). The emblem was cut out of the logo with a soft alpha matte, not a colour key: no white halo on dark backgrounds, the white cross in the mortar stays white, and the white gaps between leaves and stems are transparent.
+- `templates/base.html`: the emblem is a decorative `span` with the file as its background, beside the store name, which stays real text. It is not an `<img>` on purpose: an `<img>` in the header would be the first image on every page and break about nine existing tests that read the first `<img>` as the product or article photo. New `meta_description` block with a default sentence, and the two icon links.
+- `config/urls.py`: `/favicon.ico` redirects (302) to the tab icon, so browsers and crawlers that ask for it by themselves no longer get the 404 page and its queries.
+- No new Tailwind classes: the old and the new `base.html` were built with the pinned Tailwind 4.3.3 and the two CSS files are byte-identical, so `static/css/site.css` is unchanged.
+- 26 new tests in `apps/core/tests/test_branding.py` (file formats, transparency, sizes, the icon links and one description on seven pages, the emblem only in the header, the redirect). The whole suite passes (1021 tests). The first version of the two size tests used limits of 10 KB and 5 KB, which the files in the repository exceeded (11 KB and 8 KB, against 5 KB and 2 KB for the files as generated); the limits are now 20 KB (emblem), 12 KB (tab icon) and 40 KB (touch icon), and the cause of the difference was not looked into.
+- Not done: a 192 px icon and a web app manifest (nothing uses them), a social share image, the full logo with the store name (no page shows it; D45 has no hero), and `templates/500.html` (it is standalone; its tab icon comes through the `/favicon.ico` redirect).
+- The two follow-ups of 5b are fixed here: D49 is recorded as approved (task 5 merged) and `docs/CLAUDE.md`, section 10, no longer tells Moeid to apply task 5.
+- Found while looking at the first real product notes, not part of this task: they do not fit the models in several places (see `docs/CLAUDE.md`, section 8, "Real product data"). Task 6 is split into 6a (this), 6b (fit the models to the real products, needs Moeid's decisions) and 6c (a visual pass with real photos).
+
 ### 2026-12-03 — Phase 4, task 5b: Pillow 13 and the format whitelist
 
 - Dependabot reported 56 alerts, all on Pillow 11.3.0 (5 of them critical, one in the JPEG decoder). No Pillow 12 release fixes all of them; 13.0.0 does. `requirements/base.txt` now asks for `Pillow>=13.0.0,<14`. Proposed D50.
