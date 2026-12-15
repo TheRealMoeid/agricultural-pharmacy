@@ -17,8 +17,9 @@
   </div>
 
   <div>
-    <h1 class="text-2xl font-bold text-brand-800">{{ product.trade_name }}</h1>
-    <p class="mt-1 text-stone-600">{{ product.generic_name }}</p>
+    {# ltr_numbers keeps a name like "SUPER FOLTOP 0-46-40" in the order it is written (D52). #}
+    <h1 class="text-2xl font-bold text-brand-800">{{ product.trade_name|ltr_numbers }}</h1>
+    <p class="mt-1 text-stone-600">{{ product.generic_name|ltr_numbers }}</p>
     <p class="mt-1 text-stone-600">{{ product.product_type.name }}</p>
 
     <p class="mt-3">
@@ -31,14 +32,15 @@
 
     {% if site.tel_url %}
     <a href="{% click_url 'call' %}" class="mt-6 flex min-h-14 items-center justify-center gap-2 rounded-lg bg-brand-600 px-6 text-lg font-bold text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-800">
-     تماس برای استعلام قیمت: <span dir="ltr">{{ site.phone_display }}</span>
+     جهت استعلام قیمت تماس بگیرید: <span dir="ltr">{{ site.phone_display }}</span>
     </a>
     {% endif %}
     <p class="mt-3 text-sm"><a href="{% url 'consultations:form' %}" class="font-bold text-brand-700 underline">درباره این محصول از کارشناس بپرسید</a></p>
 
     {% if product.dosage or product.timing %}
     <dl class="mt-6 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-      {% if product.dosage %}<dt class="font-bold text-stone-600">میزان مصرف</dt><dd>{{ product.dosage }}</dd>{% endif %}
+      {# The dosage can have a line for each crop or method, so its line breaks are kept (D52). #}
+      {% if product.dosage %}<dt class="font-bold text-stone-600">میزان مصرف</dt><dd class="whitespace-pre-line">{{ product.dosage }}</dd>{% endif %}
       {% if product.timing %}<dt class="font-bold text-stone-600">زمان مصرف</dt><dd>{{ product.timing }}</dd>{% endif %}
     </dl>
     {% endif %}
@@ -50,13 +52,24 @@
     </div>
     {% endif %}
 
+    {% if product.composition %}
+    <div class="mt-6">
+      <h2 class="font-bold">ترکیبات و تجزیه ضمانت‌شده</h2>
+      <p class="mt-1 whitespace-pre-line text-stone-600">{{ product.composition|ltr_numbers }}</p>
+    </div>
+    {% endif %}
+
     <dl class="mt-6 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm text-stone-600">
       <dt class="font-bold">شرکت تولیدکننده</dt><dd>{{ product.manufacturer }}</dd>
-      <dt class="font-bold">شرکت واردکننده</dt><dd>{{ product.importer }}</dd>
+      {# D52: a product made in Iran has no importer, so that line is shown only when it is filled in. #}
+      {% if product.importer %}<dt class="font-bold">شرکت واردکننده</dt><dd>{{ product.importer }}</dd>{% endif %}
       <dt class="font-bold">کشور سازنده</dt><dd>{{ product.country_of_origin }}</dd>
-      {# D7: each date line is shown only if that date was entered; nothing is inferred or paired. #}
+      {# D7: each date line is shown only if that date was entered; nothing is inferred or paired. D52: an expiry year or a shelf life stands in when there is no full expiry date, and a date is only worked out when both the production date and the shelf life were entered. #}
       {% if product.production_date %}<dt class="font-bold">تاریخ تولید</dt><dd dir="ltr" class="text-end">{{ product.production_date|jalali_date }}</dd>{% endif %}
-      {% if product.expiry_date %}<dt class="font-bold">تاریخ انقضا</dt><dd dir="ltr" class="text-end">{{ product.expiry_date|jalali_date }}</dd>{% endif %}
+      {% if product.expiry_date %}<dt class="font-bold">تاریخ انقضا</dt><dd dir="ltr" class="text-end">{{ product.expiry_date|jalali_date }}</dd>
+      {% elif product.computed_expiry_date %}<dt class="font-bold">تاریخ انقضا</dt><dd class="text-end"><span dir="ltr">{{ product.computed_expiry_date|jalali_date }}</span> <span class="font-normal">(محاسبه‌شده از تاریخ تولید)</span></dd>
+      {% elif product.expiry_year %}<dt class="font-bold">سال انقضا</dt><dd>{{ product.expiry_year|persian_digits }} میلادی</dd>
+      {% elif product.shelf_life_months %}<dt class="font-bold">مدت اعتبار</dt><dd>{{ product.shelf_life_text|persian_digits }} پس از تولید</dd>{% endif %}
     </dl>
 
     {% if product.crops.all or product.pests.all %}

@@ -46,7 +46,7 @@ def test_photo_crops_and_pests_are_optional(product_fields):
 
 
 @pytest.mark.parametrize(
-    "missing", ["trade_name", "generic_name", "manufacturer", "importer", "country_of_origin"]
+    "missing", ["trade_name", "generic_name", "manufacturer", "country_of_origin"]
 )
 def test_required_text_fields_cannot_be_blank(product_fields, missing):
     product_fields[missing] = ""
@@ -155,12 +155,6 @@ def test_only_a_production_date_is_valid(product_fields):
     product_fields["production_date"] = datetime.date(2026, 1, 1)
     product = Product(**product_fields)
     product.full_clean()
-
-
-def test_an_expiry_date_without_a_production_date_is_rejected_by_the_database(product_fields):
-    product_fields["expiry_date"] = datetime.date(2027, 1, 1)
-    with pytest.raises(IntegrityError), transaction.atomic():
-        Product.objects.create(**product_fields)
 
 
 def test_expiry_on_or_before_production_is_rejected(product_fields):
