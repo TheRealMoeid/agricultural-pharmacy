@@ -1,19 +1,33 @@
 {% extends "base.html" %}
-{% load persian clicks %}
-{# Product detail: keep the two customer intents distinct (price by phone, product advice by form). #}
+{% load persian clicks static %}
+{# Product detail: keep price and product advice as distinct customer actions. #}
 {% block title %}{{ product.trade_name }} | {{ site.store_name }}{% endblock %}
+{% block head %}
+<script src="{% static 'js/product-call-bar.js' %}" defer></script>
+{% endblock %}
 {% block content %}
 <p class="text-sm">
   <a href="{% url 'catalog:product_list' %}{% if back_type %}?type={{ back_type.slug }}{% endif %}" class="font-bold text-brand-700 hover:underline">&rsaquo; بازگشت به محصولات</a>
 </p>
 
-<article class="mt-4 grid gap-6 md:grid-cols-2">
-  <div>
+{# On phones, source order stays identity -> image -> actions -> details -> specifications. The desktop grid places the specifications beside the image, under the actions. #}
+<article class="product-detail-layout mt-4">
+  <div class="product-detail-identity min-w-0">
     <h1 class="text-2xl font-bold text-brand-800">{{ product.trade_name|ltr_numbers }}</h1>
     <p class="mt-1 text-stone-600">{{ product.generic_name|ltr_numbers }}</p>
     <p class="mt-1 text-sm text-stone-600">{{ product.product_type.name }}</p>
+  </div>
 
-    <p class="mt-3">
+  <div class="product-detail-image flex aspect-square items-center justify-center overflow-hidden rounded-lg border border-stone-200 bg-stone-100">
+    {% if product.photo %}
+    <img src="{{ product.photo.url }}" alt="{{ product.trade_name }} - تصویر محصول" width="800" height="800" decoding="async" class="size-full object-contain">
+    {% else %}
+    <svg viewBox="0 0 24 24" class="size-24 text-stone-300" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19l8-8"/></svg>
+    {% endif %}
+  </div>
+
+  <div class="product-detail-actions">
+    <p class="text-start">
       {% if product.is_available %}
       <span data-badge="available" class="inline-block rounded-lg bg-brand-100 px-2 py-1 text-sm font-bold text-brand-800">موجود</span>
       {% else %}
@@ -21,54 +35,48 @@
       {% endif %}
     </p>
 
-    <section class="mt-4 grid gap-3" aria-label="راه‌های پیگیری این محصول">
+    <section class="grid gap-3" aria-label="راه‌های پیگیری این محصول">
       {% if site.tel_url %}
-      <a href="{% click_url 'call' %}" class="flex min-h-14 items-center justify-center gap-2 rounded-lg bg-brand-600 px-6 text-lg font-bold text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-800">
+      <a href="{% click_url 'call' %}" class="flex min-h-14 items-center justify-center gap-2 rounded-lg bg-brand-600 px-6 text-lg font-bold text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-800" data-product-call="true">
         تماس برای استعلام قیمت: <span dir="ltr">{{ site.phone_display }}</span>
       </a>
       {% endif %}
       <a href="{% url 'consultations:form' %}?kind=question&amp;product={{ product.pk }}" class="flex min-h-14 flex-col justify-center rounded-lg border border-brand-600 bg-white px-4 py-2 font-bold text-brand-700 hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-800">
         <span>سؤال درباره این محصول از کارشناس</span>
-        <span class="mt-1 text-sm font-normal text-stone-600">برای برای راهنمایی درباره این محصول از کارشناس بپرسید</span>
+        <span class="mt-1 text-sm font-normal text-stone-600">برای دریافت راهنمایی تخصصی درباره این محصول، پرسش خود را ارسال کنید.</span>
       </a>
     </section>
   </div>
 
-  <div class="flex aspect-square items-center justify-center overflow-hidden rounded-lg border border-stone-200 bg-stone-100">
-    {% if product.photo %}
-    <img src="{{ product.photo.url }}" alt="" width="800" height="800" decoding="async" class="size-full object-contain">
-    {% else %}
-    <svg viewBox="0 0 24 24" class="size-24 text-stone-300" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19l8-8"/></svg>
+  {% if product.dosage or product.timing or product.usage or product.composition %}
+  <div class="product-detail-details">
+    {% if product.dosage or product.timing %}
+    <section class="rounded-lg border border-stone-200 bg-white p-4">
+      <h2 class="font-bold text-brand-800">روش و زمان مصرف</h2>
+      <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-sm">
+        {% if product.dosage %}<dt class="font-bold text-stone-600">میزان مصرف</dt><dd class="whitespace-pre-line">{{ product.dosage|ltr_numbers }}</dd>{% endif %}
+        {% if product.timing %}<dt class="font-bold text-stone-600">زمان مصرف</dt><dd>{{ product.timing }}</dd>{% endif %}
+      </dl>
+    </section>
+    {% endif %}
+
+    {% if product.usage %}
+    <section class="rounded-lg border border-stone-200 bg-white p-4">
+      <h2 class="font-bold text-brand-800">موارد مصرف</h2>
+      <p class="mt-2 whitespace-pre-line text-stone-600">{{ product.usage }}</p>
+    </section>
+    {% endif %}
+
+    {% if product.composition %}
+    <section class="rounded-lg border border-stone-200 bg-white p-4">
+      <h2 class="font-bold text-brand-800">ترکیبات و تجزیه ضمانت‌شده</h2>
+      <p class="mt-2 whitespace-pre-line text-stone-600">{{ product.composition|ltr_numbers }}</p>
+    </section>
     {% endif %}
   </div>
-</article>
-
-<div class="mt-6 grid gap-4 md:grid-cols-2">
-  {% if product.dosage or product.timing %}
-  <section class="rounded-lg border border-stone-200 bg-white p-4">
-    <h2 class="font-bold text-brand-800">روش و زمان مصرف</h2>
-    <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-sm">
-      {% if product.dosage %}<dt class="font-bold text-stone-600">میزان مصرف</dt><dd class="whitespace-pre-line">{{ product.dosage|ltr_numbers }}</dd>{% endif %}
-      {% if product.timing %}<dt class="font-bold text-stone-600">زمان مصرف</dt><dd>{{ product.timing }}</dd>{% endif %}
-    </dl>
-  </section>
   {% endif %}
 
-  {% if product.usage %}
-  <section class="rounded-lg border border-stone-200 bg-white p-4">
-    <h2 class="font-bold text-brand-800">موارد مصرف</h2>
-    <p class="mt-2 whitespace-pre-line text-stone-600">{{ product.usage }}</p>
-  </section>
-  {% endif %}
-
-  {% if product.composition %}
-  <section class="rounded-lg border border-stone-200 bg-white p-4">
-    <h2 class="font-bold text-brand-800">ترکیبات و تجزیه ضمانت‌شده</h2>
-    <p class="mt-2 whitespace-pre-line text-stone-600">{{ product.composition|ltr_numbers }}</p>
-  </section>
-  {% endif %}
-
-  <section class="rounded-lg border border-stone-200 bg-white p-4">
+  <section class="product-detail-specifications rounded-lg border border-stone-200 bg-white p-4">
     <h2 class="font-bold text-brand-800">مشخصات محصول</h2>
     <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-sm text-stone-600">
       <dt class="font-bold">شرکت تولیدکننده</dt><dd>{{ product.manufacturer }}</dd>
@@ -81,15 +89,15 @@
       {% elif product.shelf_life_months %}<dt class="font-bold">مدت اعتبار</dt><dd>{{ product.shelf_life_text|persian_digits }} پس از تولید</dd>{% endif %}
     </dl>
   </section>
-</div>
 
-{% if product.crops.all or product.pests.all %}
-<section class="mt-4 rounded-lg border border-stone-200 bg-white p-4">
-  <h2 class="font-bold text-brand-800">گیاهان و آفات مرتبط</h2>
-  <div class="mt-3 flex flex-wrap gap-2 text-sm">
-    {% for crop in product.crops.all %}<span class="rounded-lg bg-stone-100 px-2 py-1">{{ crop.name }}</span>{% endfor %}
-    {% for pest in product.pests.all %}<span class="rounded-lg bg-stone-100 px-2 py-1">{{ pest.name }}</span>{% endfor %}
-  </div>
-</section>
-{% endif %}
+  {% if product.crops.all or product.pests.all %}
+  <section class="product-detail-crops rounded-lg border border-stone-200 bg-white p-4">
+    <h2 class="font-bold text-brand-800">گیاهان و آفات مرتبط</h2>
+    <div class="mt-3 flex flex-wrap gap-2 text-sm">
+      {% for crop in product.crops.all %}<span class="rounded-lg bg-stone-100 px-2 py-1">{{ crop.name }}</span>{% endfor %}
+      {% for pest in product.pests.all %}<span class="rounded-lg bg-stone-100 px-2 py-1">{{ pest.name }}</span>{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</article>
 {% endblock %}

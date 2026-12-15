@@ -30,7 +30,7 @@ def header_of(client, url):
 
 def header_button_classes(client, url):
     _, header = header_of(client, url)
-    return re.search(r'<a href="/click/call/[^"]*" class="([^"]*)"', header).group(1).split()
+    return re.search(r'<a href="/click/call/[^\"]*" class="([^\"]*)"', header).group(1).split()
 
 
 def css_text():
@@ -58,7 +58,7 @@ def test_the_header_call_button_never_shrinks(client, name):
 def test_the_header_is_sticky_and_starts_in_view_on_every_page(client, name):
     html, _ = header_of(client, reverse(name))
     tag = re.search(r"<header[^>]*>", html).group(0)
-    classes = re.search(r'class="([^"]*)"', tag).group(1).split()
+    classes = re.search(r'class="([^\"]*)"', tag).group(1).split()
     for needed in ("sticky", "top-0", "z-10", "transition-transform"):
         assert needed in classes, needed
     assert 'id="site-header"' in tag
@@ -107,3 +107,10 @@ def test_the_built_stylesheet_has_every_class_the_header_needs():
     for selector in (".sticky{", ".top-0{", ".z-10{", ".transition-transform{", f".{HIDE}{{", ".scroll-pt-28{"):
         assert selector in css, selector
     assert ".motion-reduce\\:transition-none{" in css
+
+
+def test_product_specific_call_bar_script_is_not_loaded_on_other_pages(client):
+    for name in PAGES:
+        html = client.get(reverse(name)).content.decode()
+        assert "/static/js/product-call-bar.js" not in html
+        assert 'id="call-bar"' in html  # non-product pages keep the ordinary fixed call bar

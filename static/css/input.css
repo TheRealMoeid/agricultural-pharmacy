@@ -37,3 +37,82 @@
   --color-brand-700: #256530;
   --color-brand-800: #1f5128;
 }
+
+/* Product page layout: mobile remains a single-column reading flow. */
+.product-detail-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.product-detail-identity {
+  text-align: start;
+}
+
+.product-detail-image {
+  width: 100%;
+  min-width: 0;
+}
+
+.product-detail-actions {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+}
+
+.product-detail-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  margin-top: 0.5rem;
+}
+
+.product-detail-specifications,
+.product-detail-crops {
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 48rem) {
+  /* In RTL, the first grid track is on the right: identity/actions/specs right,
+     product image left. The image spans the three compact summary rows. */
+  .product-detail-layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "identity image"
+      "actions image"
+      "specifications image"
+      "details details"
+      "crops crops";
+    align-items: start;
+    column-gap: 1.5rem;
+    row-gap: 1rem;
+  }
+
+  .product-detail-identity {
+    grid-area: identity;
+  }
+
+  .product-detail-image {
+    grid-area: image;
+  }
+
+  .product-detail-actions {
+    grid-area: actions;
+  }
+
+  .product-detail-details {
+    grid-area: details;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .product-detail-specifications {
+    grid-area: specifications;
+    margin-top: 0;
+  }
+
+  .product-detail-crops {
+    grid-area: crops;
+    margin-top: 0;
+  }
+}
