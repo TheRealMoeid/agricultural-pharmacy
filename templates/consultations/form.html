@@ -1,15 +1,30 @@
 {% extends "base.html" %}
-{% load clicks %}
-{# The two consultation forms (D41). One page; the tabs are plain links, no JavaScript. Normal and bold text only (D37). #}
-{% block title %}{% if kind == Kind.FARM_VISIT %}درخواست بازدید از مزرعه{% else %}پرسش از کارشناس{% endif %} | {{ site.store_name }}{% endblock %}
+{% load clicks persian %}
+{# The two consultation forms (D41). Product context is supplied by its database ID in the query string. #}
+{% block title %}{% if kind == Kind.FARM_VISIT %}درخواست بازدید از مزرعه{% elif selected_product %}پرسش درباره {{ selected_product.trade_name }}{% else %}پرسش از کارشناس{% endif %} | {{ site.store_name }}{% endblock %}
 {% block content %}
-<h1 class="text-2xl font-bold text-brand-800">مشاوره رایگان با کارشناسان</h1>
+<h1 class="text-2xl font-bold text-brand-800">{% if selected_product %}پرسش درباره این محصول{% else %}مشاوره رایگان با کارشناسان{% endif %}</h1>
 <p class="mt-2 text-stone-600">شماره موبایل‌تان را بنویسید تا کارشناس با شما تماس بگیرد. اگر عجله دارید، مستقیم تماس بگیرید.</p>
 
 <nav aria-label="نوع درخواست" class="mt-4 flex flex-wrap gap-2">
-  <a href="{% url 'consultations:form' %}?kind={{ Kind.QUESTION.value }}"{% if kind == Kind.QUESTION %} aria-current="true" class="inline-flex min-h-11 items-center rounded-lg border border-brand-600 bg-brand-600 px-4 text-sm font-bold text-white"{% else %} class="inline-flex min-h-11 items-center rounded-lg border border-stone-200 bg-white px-4 text-sm hover:bg-brand-50"{% endif %}>پرسش از کارشناس</a>
+  <a href="{% url 'consultations:form' %}?kind={{ Kind.QUESTION.value }}{% if selected_product %}&amp;product={{ selected_product.pk }}{% endif %}"{% if kind == Kind.QUESTION %} aria-current="true" class="inline-flex min-h-11 items-center rounded-lg border border-brand-600 bg-brand-600 px-4 text-sm font-bold text-white"{% else %} class="inline-flex min-h-11 items-center rounded-lg border border-stone-200 bg-white px-4 text-sm hover:bg-brand-50"{% endif %}>پرسش از کارشناس</a>
   <a href="{% url 'consultations:form' %}?kind={{ Kind.FARM_VISIT.value }}"{% if kind == Kind.FARM_VISIT %} aria-current="true" class="inline-flex min-h-11 items-center rounded-lg border border-brand-600 bg-brand-600 px-4 text-sm font-bold text-white"{% else %} class="inline-flex min-h-11 items-center rounded-lg border border-stone-200 bg-white px-4 text-sm hover:bg-brand-50"{% endif %}>درخواست بازدید از مزرعه</a>
 </nav>
+
+{% if selected_product %}
+<section class="mt-4 rounded-lg border border-brand-600 bg-white p-4">
+  <p class="text-sm font-bold text-brand-700">محصول انتخاب‌شده برای پرسش</p>
+  <p class="mt-1 text-lg font-bold">{{ selected_product.trade_name|ltr_numbers }}</p>
+  <p class="mt-1 text-sm text-stone-600">{{ selected_product.product_type.name }}</p>
+  <p class="mt-2 text-sm text-stone-600">این محصول همراه درخواست شما برای کارشناس ثبت می‌شود؛ نیازی به نوشتن دوباره نام آن نیست.</p>
+  <p class="mt-2"><a href="{% url 'catalog:product_detail' selected_product.slug %}" class="text-sm font-bold text-brand-700 underline">مشاهده مشخصات محصول</a></p>
+</section>
+{% elif product_not_found %}
+<section class="mt-4 rounded-lg border border-stone-200 bg-white p-4">
+  <p class="font-bold">محصول انتخاب‌شده پیدا نشد.</p>
+  <p class="mt-1 text-sm text-stone-600">می‌توانید پرسش‌تان را بدون اتصال به یک محصول مشخص ارسال کنید.</p>
+</section>
+{% endif %}
 
 {% if kind == Kind.FARM_VISIT %}
 <p class="mt-4 text-sm text-stone-600">بازدید فقط در شهرستان گنبدکاووس انجام می‌شود. هزینه بازدید به فاصله و دسترسی مزرعه بستگی دارد و بعد از تماس کارشناس اعلام می‌شود.</p>
@@ -27,7 +42,7 @@
 </section>
 {% endif %}
 
-<form method="post" action="{% url 'consultations:form' %}?kind={{ kind }}" novalidate class="mt-2">
+<form method="post" action="{% url 'consultations:form' %}?kind={{ kind }}{% if selected_product %}&amp;product={{ selected_product.pk }}{% endif %}" novalidate class="mt-4">
   {% csrf_token %}
   {% for field in form.visible_fields %}
   {% if field.name == "website" %}
@@ -35,13 +50,15 @@
   <div class="hidden" aria-hidden="true"><label>وب‌سایت {{ field }}</label></div>
   {% else %}
   <div class="mt-4">
-    <label for="{{ field.id_for_label }}" class="block font-bold">{{ field.label }}{% if not field.field.required %} <span class="font-normal text-stone-600">(اختیاری)</span>{% endif %}</label>
+    <label for="{{ field.id_for_label }}" class="block font-bold">{{ field.label }}{% if field.field.required %} <span class="font-normal text-stone-600">(الزامی)</span>{% else %} <span class="font-normal text-stone-600">(اختیاری)</span>{% endif %}</label>
     <div class="mt-1">{{ field }}</div>
+    {% if field.name == "phone" %}<p class="mt-1 text-sm text-stone-600">شماره موبایلی وارد کنید که بتوانیم با آن تماس بگیریم.</p>{% endif %}
     {% for error in field.errors %}<p class="mt-1 text-sm text-red-700">{{ error }}</p>{% endfor %}
   </div>
   {% endif %}
   {% endfor %}
   {% for error in form.non_field_errors %}<p class="mt-4 text-sm text-red-700">{{ error }}</p>{% endfor %}
-  <button type="submit" class="mt-6 flex min-h-14 w-full items-center justify-center rounded-lg bg-brand-600 px-6 text-lg font-bold text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-800 md:w-auto">ارسال درخواست</button>
+  <p class="mt-4 text-sm text-stone-600">پس از ثبت درخواست، کارشناسان داروخانه با شماره‌ای که وارد کرده‌اید تماس می‌گیرند.</p>
+  <button type="submit" class="mt-4 flex min-h-14 w-full items-center justify-center rounded-lg bg-brand-600 px-6 text-lg font-bold text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-800 md:w-auto">ثبت درخواست مشاوره</button>
 </form>
 {% endblock %}

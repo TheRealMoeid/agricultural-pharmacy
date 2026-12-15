@@ -1,8 +1,8 @@
 """The two public forms: a question for an expert, and a farm-visit request (D41).
 
 One ModelForm serves both; the kind decides which fields appear and which are
-required. The model's own clean() checks the same rules, so a request cannot
-be stored without them from anywhere else either.
+required. A product selected from a product page is attached to the model
+instance by the view, not accepted as a customer-editable form field.
 
 `website` is the honeypot (D12): a field people never see and never fill in.
 """
@@ -21,7 +21,7 @@ CONTROL = (
 
 
 class TelInput(forms.TextInput):
-    """type="tel": phones show the number keypad. (Django writes `type` itself, so it cannot go in attrs.)"""
+    """type=tel: phones show the number keypad. (Django writes `type` itself.)"""
 
     input_type = "tel"
 
@@ -35,14 +35,18 @@ class ConsultationForm(forms.ModelForm):
         labels = {
             "name": "نام و نام خانوادگی",
             "phone": "شماره موبایل",
-            "crop": "محصول یا گیاه مورد نظر",
+            "crop": "گیاه مورد نظر",
             "message": "پرسش شما",
             "village_or_address": "روستا یا نشانی مزرعه",
         }
 
-    def __init__(self, *args, kind: str, **kwargs):
+    def __init__(self, *args, kind: str, product=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.instance.kind = kind  # model.clean() needs it to know what is required
+        # Product is deliberately not a form field: the view resolves the ID
+        # from the URL and attaches the database object. A posted value cannot
+        # replace the product selected by the product page.
+        self.instance.product = product if kind == Kind.QUESTION else None
         self.fields["crop"].queryset = Crop.objects.all()
         self.fields["crop"].empty_label = "انتخاب کنید"
 

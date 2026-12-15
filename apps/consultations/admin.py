@@ -13,24 +13,20 @@ Status = ConsultationRequest.Status
 
 @admin.register(ConsultationRequest)
 class ConsultationRequestAdmin(admin.ModelAdmin):
-    """The staff inbox.
+    """The staff inbox. Customer details are read-only; staff change status only."""
 
-    Customers' details are read-only here: the only thing staff change is the
-    status. Requests come from the public forms, so there is no "add".
-    """
-
-    list_display = ("created_stamp", "name", "kind", "phone_link", "status")
+    list_display = ("created_stamp", "name", "kind", "product", "phone_link", "status")
     list_display_links = ("name",)
     list_filter = ("status", "kind")
-    # "new" sorts after "handled", so "-status" puts open requests on top.
+    list_select_related = ("product",)
     ordering = ("-status", "-created_at", "-pk")
-    search_fields = ("name", "phone", "village_or_address", "message")
+    search_fields = ("name", "phone", "village_or_address", "message", "product__trade_name")
     actions = ("mark_handled", "mark_new")
 
     fieldsets = (
         (
             "درخواست",
-            {"fields": ("kind", "name", "phone_link", "crop", "village_or_address", "message")},
+            {"fields": ("kind", "name", "phone_link", "product", "crop", "village_or_address", "message")},
         ),
         ("پیگیری", {"fields": ("status",)}),
         (
@@ -42,6 +38,7 @@ class ConsultationRequestAdmin(admin.ModelAdmin):
         "kind",
         "name",
         "phone_link",
+        "product",
         "crop",
         "village_or_address",
         "message",
@@ -62,21 +59,19 @@ class ConsultationRequestAdmin(admin.ModelAdmin):
         number = to_international(obj.phone)
         if not number:
             return obj.phone
-        # One tap on a phone starts the call.
         return format_html('<a href="tel:+{}" dir="ltr">{}</a>', number, format_display(obj.phone))
 
     def get_search_results(self, request, queryset, search_term):
-        """Every word has to match somewhere; digits and letters are typed any way.
-
-        Phone numbers are stored with ASCII digits, so a number typed with
-        Persian digits is converted before comparing. Text is stored cleaned,
-        so the typed word is cleaned the same way.
-        """
+        """Every word has to match somewhere; digits and letters are typed any way."""
         for word in search_term.split():
             match = Q(phone__icontains=normalize_digits(word))
             clean = normalize_text(word)
             if clean:
-                match |= Q(name__icontains=clean) | Q(village_or_address__icontains=clean)
+                match |= (
+                    Q(name__icontains=clean)
+                    | Q(village_or_address__icontains=clean)
+                    | Q(product__trade_name__icontains=clean)
+                )
             letters = normalize_letters(word)
             if letters:
                 match |= Q(message__icontains=letters)

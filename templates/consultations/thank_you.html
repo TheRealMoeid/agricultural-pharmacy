@@ -1,10 +1,15 @@
 {% extends "base.html" %}
-{% load clicks %}
-{# Shown after a request is stored (D41). Reached by a redirect, so refreshing never sends the form twice. #}
+{% load clicks persian %}
+{# Shown after a request is stored. Reached by a redirect, so refreshing never sends the form twice. #}
 {% block title %}درخواست شما دریافت شد | {{ site.store_name }}{% endblock %}
 {% block content %}
 <section class="mt-6 rounded-lg border border-stone-200 bg-white p-6 text-center">
   <h1 class="text-lg font-bold text-brand-800">درخواست شما دریافت شد</h1>
+  {% if product %}
+  <p class="mt-2 text-stone-600">پرسش شما درباره محصول زیر ثبت شد:</p>
+  <p class="mt-2 font-bold">{{ product.trade_name|ltr_numbers }}</p>
+  <p class="mt-1"><a href="{% url 'catalog:product_detail' product.slug %}" class="text-sm font-bold text-brand-700 underline">مشاهده مشخصات محصول</a></p>
+  {% endif %}
   <p class="mt-2 text-stone-600">به‌زودی با شما تماس می‌گیریم.</p>
   {% if site.tel_url %}
   <p class="mt-4 text-stone-600">اگر کار فوری دارید، مستقیم تماس بگیرید:</p>
