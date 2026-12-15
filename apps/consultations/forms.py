@@ -1,8 +1,8 @@
 """The two public forms: a question for an expert, and a farm-visit request (D41).
 
 One ModelForm serves both; the kind decides which fields appear and which are
-required. A product selected from a product page is attached to the model
-instance by the view, not accepted as a customer-editable form field.
+required. The model's own clean() checks the same rules, so a request cannot
+be stored without them from anywhere else either.
 
 `website` is the honeypot (D12): a field people never see and never fill in.
 """
@@ -15,7 +15,7 @@ from .models import MESSAGE_MAX_LENGTH, ConsultationRequest
 Kind = ConsultationRequest.Kind
 
 CONTROL = (
-    "block min-h-12 w-full rounded-lg border border-stone-200 bg-white px-4 py-2 "
+    "block min-h-12 w-full rounded-lg squircle border border-stone-200 bg-white px-4 py-2 "
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-800"
 )
 
@@ -42,10 +42,7 @@ class ConsultationForm(forms.ModelForm):
 
     def __init__(self, *args, kind: str, product=None, **kwargs):
         super().__init__(*args, **kwargs)
-        self.instance.kind = kind  # model.clean() needs it to know what is required
-        # Product is deliberately not a form field: the view resolves the ID
-        # from the URL and attaches the database object. A posted value cannot
-        # replace the product selected by the product page.
+        self.instance.kind = kind
         self.instance.product = product if kind == Kind.QUESTION else None
         self.fields["crop"].queryset = Crop.objects.all()
         self.fields["crop"].empty_label = "انتخاب کنید"

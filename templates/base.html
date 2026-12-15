@@ -5,26 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ site.store_name }}{% endblock %}</title>
   <meta name="description" content="{% block meta_description %}{{ site.store_name }} در گنبدکاووس: فروش سموم و کودهای تقویتی کشاورزی، همراه با مشاوره رایگان کارشناسان.{% endblock %}">
-  {# The tab icon has a transparent background, so it blends in with any tab colour. The touch icon is opaque: iPhones fill transparency with black. #}
   <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/favicon-32.png' %}">
   <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
-  {# Only the regular weight is preloaded: it is on every page. Same site, so no extra connection. #}
   <link rel="preload" href="{% static 'fonts/Vazirmatn-Regular.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
   <script src="{% static 'js/header.js' %}" defer></script>
   {% block head %}{% endblock %}
 </head>
-{# pb-24 keeps the last lines clear of the sticky call bar on phones. #}
 <body class="flex min-h-full flex-col bg-stone-50 pb-24 text-stone-900 antialiased md:pb-0">
   <header id="site-header" data-hide="-translate-y-full" class="sticky top-0 z-10 border-b border-stone-200 bg-white transition-transform motion-reduce:transition-none">
     <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-        {# The emblem is decoration only: the store name beside it is the real text, so it is drawn as a background and not as an image with alt text (D51). #}
         <a href="{% url 'pages:home' %}" class="flex items-center gap-2 text-lg font-bold text-brand-700">
           <span aria-hidden="true" class="shrink-0" style="width:1.875rem;height:2.5rem;background:url({% static 'img/logo-emblem.webp' %}) center/contain no-repeat"></span>
           {{ site.store_name }}
         </a>
-        {# The home page overrides this block with nothing: it has its own cards for these links. #}
         {% block nav %}
         <a href="{% url 'catalog:product_list' %}" class="py-2 font-bold text-stone-900 hover:text-brand-700">محصولات</a>
         <a href="{% url 'pages:experts' %}" class="py-2 font-bold text-stone-900 hover:text-brand-700">کارشناسان</a>
@@ -33,28 +28,24 @@
         <a href="{% url 'pages:contact' %}" class="py-2 font-bold text-stone-900 hover:text-brand-700">تماس با ما</a>
         {% endblock %}
       </div>
-      {# The 404 page overrides this block with nothing: its own card carries the call button (D49). #}
       {% block header_call %}
       {% if site.tel_url %}
-            <a href="{% click_url 'call' %}" class="hidden min-h-12 shrink-0 items-center gap-2 rounded-lg bg-brand-600 px-5 font-bold text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-800 md:inline-flex">
+      <a href="{% click_url 'call' %}" class="hidden min-h-12 shrink-0 items-center gap-2 rounded-lg squircle bg-brand-600 px-5 font-bold text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-800 md:inline-flex">
         تماس بگیرید: <span dir="ltr">{{ site.phone_display }}</span>
       </a>
       {% endif %}
       {% endblock %}
     </div>
   </header>
-
   <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
     {% block content %}{% endblock %}
   </main>
-
   <footer class="border-t border-stone-200 bg-white">
     <address class="mx-auto max-w-5xl space-y-1 px-4 py-6 text-sm not-italic text-stone-600">
       <p>{{ site.address }}</p>
       <p>{{ site.working_hours }}</p>
     </address>
   </footer>
-
   {% include "partials/call_bar.html" %}
 </body>
 </html>

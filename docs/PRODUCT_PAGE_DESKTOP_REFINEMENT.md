@@ -22,7 +22,7 @@ On mobile, the HTML source order remains identity, image, actions, optional use/
 - `static/css/input.css`: small component-specific responsive grid; no third-party styles or dependencies.
 - `apps/catalog/tests/test_product_detail.py`: test for the mobile source order and desktop grid areas.
 
-The existing `static/js/product-call-bar.js` is unchanged. The squircle/continuous-corner treatment is intentionally deferred to a separate visual-polish task.
+The existing `static/js/product-call-bar.js` is unchanged. The shared squircle surface treatment is added in the product-page polish follow-up, with a conventional border-radius fallback for unsupported browsers.
 
 ## Validation
 

@@ -116,3 +116,24 @@
     margin-top: 0;
   }
 }
+
+
+/* If an odd number of optional detail cards is rendered, let the final card
+   use the full desktop row instead of leaving an empty half-row beside it. */
+@media (min-width: 48rem) {
+  .product-detail-details > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* A quiet, consistent squircle surface. border-radius is the fallback;
+   supporting browsers enhance its geometry with the native corner shape. */
+.squircle {
+  border-radius: 0.875rem;
+}
+
+@supports (corner-shape: squircle) {
+  .squircle {
+    corner-shape: squircle;
+  }
+}

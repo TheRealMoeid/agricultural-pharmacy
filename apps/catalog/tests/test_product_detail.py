@@ -278,6 +278,28 @@ def test_the_page_costs_a_fixed_number_of_queries(client, product_fields, crop, 
     assert len(queries) == 6
 
 
+
+
+def test_a_computed_expiry_date_is_right_aligned_without_an_explanatory_note(client, product_fields):
+    product = make(
+        product_fields,
+        production_date=datetime.date(2024, 3, 20),
+        shelf_life_months=24,
+    )
+    html = html_of(client, product.slug).content.decode()
+
+    assert "محاسبه‌شده از تاریخ تولید" not in html
+    assert re.search(
+        r'<dt class="font-bold">تاریخ انقضا</dt><dd dir="ltr" class="text-end">[^<]+</dd>',
+        html,
+    )
+
+
+def test_the_last_odd_optional_detail_card_spans_the_desktop_grid_row():
+    css = (Path(__file__).resolve().parents[3] / "static" / "css" / "input.css").read_text(encoding="utf-8")
+    assert ".product-detail-details > :last-child:nth-child(odd)" in css
+    assert "grid-column: 1 / -1;" in css
+
 # --- desktop overview layout ----------------------------------------------------------------------
 
 
