@@ -28,11 +28,13 @@
     <a href="{% url 'catalog:product_detail' product.slug %}{% if selected_type %}?from_type={{ selected_type.slug }}{% endif %}" class="flex flex-1 flex-col focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-800">
       {# A square box of fixed size, so the page does not jump while thumbnails arrive. #}
       <div class="flex aspect-square items-center justify-center bg-stone-100">
-        {% if product.photo %}
-        <img src="{{ product.photo.thumb_url }}" alt="" width="320" height="320" loading="lazy" decoding="async" class="size-full object-contain">
+        {% with primary_image=product.primary_image %}
+        {% if primary_image %}
+        <img src="{{ primary_image.image.thumb_url }}" alt="" width="320" height="320" loading="lazy" decoding="async" class="size-full object-contain">
         {% else %}
         <svg viewBox="0 0 24 24" class="size-16 text-stone-300" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19l8-8"/></svg>
         {% endif %}
+        {% endwith %}
       </div>
       <div class="flex flex-1 flex-col gap-1 p-3">
         <h2 class="font-bold">{{ product.trade_name|ltr_numbers }}</h2>

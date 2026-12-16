@@ -26,7 +26,25 @@ def url(view, *args):
 
 def post_data(product_fields, **overrides):
     data = {k: (v.pk if k == "product_type" else v) for k, v in product_fields.items()}
-    data.update(usage="", dosage="", timing="", production_date="", expiry_date="", crops=[], pests=[])
+    data.update(
+        {
+            "usage": "",
+            "dosage": "",
+            "timing": "",
+            "production_date": "",
+            "expiry_date": "",
+            "crops": [],
+            "pests": [],
+            # ProductImageInline requires its management form on every admin POST.
+            "images-TOTAL_FORMS": "1",
+            "images-INITIAL_FORMS": "0",
+            "images-MIN_NUM_FORMS": "0",
+            "images-MAX_NUM_FORMS": "7",
+            # The browser submits these fields for the one empty extra inline row.
+            "images-0-id": "",
+            "images-0-order": "0",
+        }
+    )
     data.update(overrides)
     return data
 

@@ -17,9 +17,13 @@ import calendar
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.db.models.signals import post_delete
+from django.db import transaction
+from django.dispatch import receiver
 from django.utils.text import slugify
 
 from apps.core.fields import WebPImageField
+from apps.core.images import thumb_name, validate_image_upload
 from apps.core.text import normalize_for_search, normalize_letters, normalize_text
 
 
@@ -182,24 +186,16 @@ class Product(models.Model):
     No price and no quantity (D7, confirmed requirements): Habibollah only
     flips `is_available`. Production and expiry dates are optional and, if
     both are empty, no date line is shown anywhere (D7) rather than hiding
-    the product. Dates are entered and stored as Gregorian in this task;
-    Jalali entry in the admin is task 8 (D23).
+    the product.
 
     Manufacturer and country of origin are required plain-text fields, one
     per product (D6). The importer is optional since D52: a product made in
     Iran has none.
 
-    Expiry can be known in four ways, shown in this order of preference: a full
-    date (`expiry_date`, which no longer needs a production date, D52), a date
-    worked out from the production date and `shelf_life_months`, a bare year as
-    printed on the pack (`expiry_year`), or only the shelf life ("two years
-    after production"). A date is never made up from a year.
-
-    Whether products get a stored search key, the way the reference lists
-    do, is decided in phase 2 together with `catalog/search.py` and the
-    product list view, not here: a single key does not fit a search that has
-    to match several fields and two related lists at once, and building that
-    logic without the views next to it would be building ahead of use.
+    Product images live in the related ProductImage collection. The `photo`
+    property below remains as a small Python compatibility adapter for older
+    scripts that passed `photo=` to Product; it is not a database field or an
+    admin field. New code should create ProductImage rows directly.
     """
 
     trade_name = models.CharField("نام تجاری", max_length=200)
@@ -236,18 +232,6 @@ class Product(models.Model):
         help_text="هر روش مصرف یا گروه محصول در یک خط، با واحد روی بسته. برای بازه عددی از «تا» استفاده کنید، مثلاً: ۴ تا ۶ کیلوگرم در هکتار.",
     )
     timing = models.CharField("زمان مصرف", max_length=200, blank=True)
-
-    photo = WebPImageField(
-        "عکس",
-        upload_to=product_photo_path,
-        blank=True,
-        max_side=800,
-        quality=80,
-        max_bytes=50_000,
-        thumb_side=320,
-        thumb_max_bytes=12_000,
-        help_text="تصویر jpg، png یا webp تا ۱۰ مگابایت. حجم آن خودکار کم و به webp تبدیل می‌شود و یک نسخه کوچک برای فهرست‌ها ساخته می‌شود.",
-    )
 
     manufacturer = models.CharField("شرکت تولیدکننده", max_length=150)
     importer = models.CharField(
@@ -335,6 +319,15 @@ class Product(models.Model):
             errors["expiry_date"] = "تاریخ انقضا باید بعد از تاریخ تولید باشد."
         if self.expiry_date and self.expiry_year and self.expiry_date.year != self.expiry_year:
             errors["expiry_year"] = "سال انقضا با تاریخ انقضا نمی‌خواند. فقط یکی از این دو را وارد کنید، یا سال را درست کنید."
+
+        # Backwards compatibility only: older local scripts may still pass a
+        # `photo=` upload to Product. Validate it with the same image pipeline.
+        pending_photo = getattr(self, "_pending_photo_upload", None)
+        if pending_photo is not None:
+            try:
+                validate_image_upload(pending_photo)
+            except ValidationError as exc:
+                errors["photo"] = exc.messages
         if errors:
             raise ValidationError(errors)
 
@@ -342,7 +335,36 @@ class Product(models.Model):
         self._normalize()
         if not self.slug:
             self.slug = self._unique_slug()
+        pending_photo = getattr(self, "_pending_photo_upload", None)
         super().save(*args, **kwargs)
+        if pending_photo is not None:
+            primary = self.primary_image
+            if primary is None:
+                ProductImage.objects.create(product=self, image=pending_photo, order=0)
+            else:
+                primary.image = pending_photo
+                primary.save(update_fields=["image"])
+            self._pending_photo_upload = None
+
+    @property
+    def primary_image(self):
+        """The first image in the configured gallery order, or None."""
+        images = self.images.all()
+        return images[0] if images else None
+
+    @property
+    def photo(self):
+        """Compatibility alias for the primary image's ImageFieldFile.
+
+        This is deliberately not a model field: it cannot be used in ORM
+        lookups. New code should use `primary_image` or `images`.
+        """
+        primary = self.primary_image
+        return primary.image if primary else None
+
+    @photo.setter
+    def photo(self, value):
+        self._pending_photo_upload = value
 
     @property
     def has_dates(self) -> bool:
@@ -366,3 +388,88 @@ class Product(models.Model):
         if months % 12 == 0:
             return f"{months // 12} سال"
         return f"{months} ماه"
+
+
+class ProductImage(models.Model):
+    """One processed photograph in a product's ordered gallery."""
+
+    MAX_IMAGES_PER_PRODUCT = 6
+
+    product = models.ForeignKey(
+        Product,
+        verbose_name="محصول",
+        on_delete=models.CASCADE,
+        related_name="images",
+    )
+    image = WebPImageField(
+        "تصویر",
+        upload_to=product_photo_path,
+        max_side=800,
+        quality=80,
+        max_bytes=50_000,
+        thumb_side=320,
+        thumb_max_bytes=12_000,
+        help_text="تصویر jpg، png یا webp تا ۱۰ مگابایت. تصویر به WebP کم‌حجم تبدیل می‌شود.",
+    )
+    order = models.PositiveSmallIntegerField(
+        "ترتیب نمایش",
+        default=0,
+        help_text="عدد کمتر زودتر نمایش داده می‌شود؛ تصویر با کمترین عدد، تصویر اصلی است.",
+    )
+
+    class Meta:
+        ordering = ["order", "pk"]
+        verbose_name = "تصویر محصول"
+        verbose_name_plural = "تصاویر محصول"
+
+    def __str__(self):
+        return f"{self.product.trade_name} — {self.order + 1}"
+
+    def save(self, *args, **kwargs):
+        old_name = None
+        with transaction.atomic():
+            if self.pk:
+                old_name = type(self)._default_manager.filter(pk=self.pk).values_list("image", flat=True).first()
+            elif self.product_id:
+                # Lock the parent while checking the per-product count, so two
+                # concurrent uploads cannot both take the sixth slot.
+                Product.objects.select_for_update().only("pk").get(pk=self.product_id)
+                existing = type(self)._default_manager.filter(product_id=self.product_id).count()
+                if existing >= self.MAX_IMAGES_PER_PRODUCT:
+                    raise ValidationError(
+                        f"هر محصول حداکثر می‌تواند {self.MAX_IMAGES_PER_PRODUCT} تصویر داشته باشد."
+                    )
+
+            super().save(*args, **kwargs)
+
+        # Replacing an image creates a new random WebP file. Delete the old
+        # main/thumbnail pair only after the database change has committed.
+        update_fields = kwargs.get("update_fields")
+        image_was_saved = update_fields is None or "image" in update_fields
+        if old_name and image_was_saved and old_name != self.image.name:
+            storage = self.image.storage
+
+            def remove_previous_files():
+                if self.image.field.thumb_side:
+                    storage.delete(thumb_name(old_name))
+                storage.delete(old_name)
+
+            transaction.on_commit(remove_previous_files)
+
+
+@receiver(post_delete, sender=ProductImage)
+def delete_product_image_files(sender, instance, **kwargs):
+    """Remove a gallery image and its thumbnail after the row is committed deleted."""
+    if not instance.image:
+        return
+
+    storage = instance.image.storage
+    image_name = instance.image.name
+    thumbnail_name = instance.image.thumb_name if instance.image.field.thumb_side else None
+
+    def remove_files():
+        if thumbnail_name:
+            storage.delete(thumbnail_name)
+        storage.delete(image_name)
+
+    transaction.on_commit(remove_files)

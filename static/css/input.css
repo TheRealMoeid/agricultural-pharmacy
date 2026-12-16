@@ -137,3 +137,49 @@
     corner-shape: squircle;
   }
 }
+
+/* Product gallery viewer: native dialog, no third-party lightbox. */
+.product-image-dialog {
+  width: min(96vw, 72rem);
+  max-width: none;
+  max-height: 94dvh;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: #171717;
+  color: #fff;
+}
+
+.product-image-dialog::backdrop {
+  background: rgb(0 0 0 / 88%);
+}
+
+.product-image-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.product-image-stage {
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
+}
+
+.product-image-viewer-image {
+  display: block;
+  max-height: 70dvh;
+  margin: auto;
+  transform-origin: center;
+  transition: transform 150ms ease;
+}
+
+.product-gallery-thumb[aria-pressed="true"] {
+  border-color: var(--color-brand-600);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-image-viewer-image {
+    transition: none;
+  }
+}

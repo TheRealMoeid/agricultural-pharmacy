@@ -4,6 +4,7 @@
 {% block title %}{{ product.trade_name }} | {{ site.store_name }}{% endblock %}
 {% block head %}
 <script src="{% static 'js/product-call-bar.js' %}" defer></script>
+<script src="{% static 'js/product-gallery.js' %}" defer></script>
 {% endblock %}
 {% block content %}
 <p class="text-sm">
@@ -18,12 +19,58 @@
     <p class="mt-1 text-sm text-stone-600">{{ product.product_type.name }}</p>
   </div>
 
-  <div class="product-detail-image flex aspect-square items-center justify-center overflow-hidden rounded-lg squircle border border-stone-200 bg-stone-100">
-    {% if product.photo %}
-    <img src="{{ product.photo.url }}" alt="{{ product.trade_name }} - تصویر محصول" width="800" height="800" decoding="async" class="size-full object-contain">
+  <div class="product-detail-image min-w-0">
+    {% with product_images=product.images.all %}
+    {% if product_images %}
+      {% with primary_image=product_images.0 %}
+      <div class="flex aspect-square items-center justify-center overflow-hidden rounded-lg squircle border border-stone-200 bg-stone-100">
+        <a href="{{ primary_image.image.url }}" data-gallery-open data-gallery-index="0" aria-label="نمایش بزرگ‌تر تصویر {{ product.trade_name }}" class="flex size-full items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-800">
+          <img data-gallery-main-image src="{{ primary_image.image.url }}" alt="{{ product.trade_name }} - تصویر محصول" width="800" height="800" decoding="async" class="size-full object-contain">
+        </a>
+      </div>
+
+      <div data-product-gallery class="mt-3">
+        {% if product_images|length > 1 %}
+        <div role="group" aria-label="تصاویر محصول" class="flex gap-2 overflow-x-auto py-1">
+          {% for gallery_image in product_images %}
+          <button type="button" data-gallery-thumbnail data-gallery-index="{{ forloop.counter0 }}" data-full-src="{{ gallery_image.image.url }}" data-alt="{{ product.trade_name }} - تصویر محصول" aria-label="نمایش تصویر {{ forloop.counter }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" class="product-gallery-thumb size-20 shrink-0 overflow-hidden rounded-lg squircle border-2 border-stone-200 bg-white p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-800">
+            <img src="{{ gallery_image.image.thumb_url }}" alt="" width="320" height="320" loading="lazy" decoding="async" class="size-full object-contain">
+          </button>
+          {% endfor %}
+        </div>
+        {% else %}
+        {# Keep a one-image gallery initialized so the click-to-open viewer works too. #}
+        <button type="button" data-gallery-thumbnail data-gallery-index="0" data-full-src="{{ product_images.0.image.url }}" data-alt="{{ product.trade_name }} - تصویر محصول" aria-label="تصویر اصلی محصول" aria-pressed="true" class="hidden"></button>
+        {% endif %}
+      </div>
+
+      <dialog data-gallery-dialog aria-label="نمایش تصاویر محصول" class="product-image-dialog squircle">
+        <div class="flex items-center justify-between gap-3 px-4 py-3 text-white">
+          <p data-gallery-counter aria-live="polite" class="text-sm">۱ / {{ product_images|length }}</p>
+          <button type="button" data-gallery-close aria-label="بستن نمایش تصویر" class="flex size-11 items-center justify-center rounded-lg border border-white/30 text-2xl hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">×</button>
+        </div>
+        <div data-gallery-stage class="product-image-stage flex min-h-0 flex-1 items-center justify-center bg-black px-2 py-2">
+          <img data-gallery-viewer-image src="{{ primary_image.image.url }}" alt="{{ product.trade_name }} - تصویر محصول" class="product-image-viewer-image max-h-[70dvh] max-w-full object-contain">
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-3 text-white">
+          <div class="flex items-center gap-1">
+            <button type="button" data-gallery-prev aria-label="تصویر قبلی" class="min-h-11 rounded-lg border border-white/30 px-3 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">قبلی</button>
+            <button type="button" data-gallery-next aria-label="تصویر بعدی" class="min-h-11 rounded-lg border border-white/30 px-3 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">بعدی</button>
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" data-gallery-zoom-out aria-label="کوچک‌نمایی" class="size-11 rounded-lg border border-white/30 text-xl hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">−</button>
+            <button type="button" data-gallery-zoom-reset aria-label="بازنشانی بزرگ‌نمایی" class="min-h-11 rounded-lg border border-white/30 px-3 text-sm hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">۱:۱</button>
+            <button type="button" data-gallery-zoom-in aria-label="بزرگ‌نمایی" class="size-11 rounded-lg border border-white/30 text-xl hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">+</button>
+          </div>
+        </div>
+      </dialog>
+      {% endwith %}
     {% else %}
-    <svg viewBox="0 0 24 24" class="size-24 text-stone-300" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19l8-8"/></svg>
+    <div class="flex aspect-square items-center justify-center overflow-hidden rounded-lg squircle border border-stone-200 bg-stone-100">
+      <svg viewBox="0 0 24 24" class="size-24 text-stone-300" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19l8-8"/></svg>
+    </div>
     {% endif %}
+    {% endwith %}
   </div>
 
   <div class="product-detail-actions">

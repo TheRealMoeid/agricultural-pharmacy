@@ -1,11 +1,14 @@
 from django.contrib import admin
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
+from django.forms.models import BaseInlineFormSet
+from django.utils.html import format_html
 
 from apps.core.forms import JalaliDateField
 from apps.core.text import normalize_for_search, normalize_text
 
-from .models import Crop, Pest, Product, ProductType
+from .models import Crop, Pest, Product, ProductImage, ProductType
 
 
 class ReferenceAdmin(admin.ModelAdmin):
@@ -61,6 +64,56 @@ class PestAdmin(SearchTagAdmin):
     pass
 
 
+class ProductImageInlineFormSet(BaseInlineFormSet):
+    """Validate the actual number of kept images, not just form rows."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.error_messages["too_many_forms"] = "حداکثر %(num)d ردیف قابل ثبت است."
+
+    def clean(self):
+        super().clean()
+        if any(self.errors):
+            return
+
+        active_images = 0
+        for form in self.forms:
+            data = getattr(form, "cleaned_data", None)
+            if not data or data.get("DELETE"):
+                continue
+            if data.get("image"):
+                active_images += 1
+
+        if active_images > ProductImage.MAX_IMAGES_PER_PRODUCT:
+            raise ValidationError(
+                f"هر محصول حداکثر می‌تواند {ProductImage.MAX_IMAGES_PER_PRODUCT} تصویر داشته باشد."
+            )
+
+
+class ProductImageInline(admin.StackedInline):
+    model = ProductImage
+    formset = ProductImageInlineFormSet
+    fields = ("image", "order", "image_preview")
+    readonly_fields = ("image_preview",)
+    extra = 1
+    # One extra form stays available when six images already exist, so staff
+    # can delete an old image and upload its replacement in the same save.
+    max_num = ProductImage.MAX_IMAGES_PER_PRODUCT + 1
+    validate_max = True
+    ordering = ("order", "pk")
+    verbose_name = "تصویر"
+    verbose_name_plural = "تصاویر محصول (حداکثر ۶ تصویر)"
+
+    @admin.display(description="پیش‌نمایش")
+    def image_preview(self, obj):
+        if not obj or not obj.pk or not obj.image:
+            return "—"
+        return format_html(
+            '<img src="{}" alt="" style="max-width:180px;max-height:180px;object-fit:contain">',
+            obj.image.thumb_url,
+        )
+
+
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
     # Plain icontains for now: Moeid and Habibollah both read and write
@@ -73,12 +126,13 @@ class ProductAdmin(admin.ModelAdmin):
     autocomplete_fields = ("product_type",)
     filter_horizontal = ("crops", "pests")
     readonly_fields = ("slug",)
+    inlines = (ProductImageInline,)
     # Production and expiry dates are typed and shown in Jalali (D23); the
     # field itself still stores a plain Gregorian date, as the model defines it.
     formfield_overrides = {models.DateField: {"form_class": JalaliDateField}}
 
     fieldsets = (
-        (None, {"fields": ("trade_name", "generic_name", "slug", "product_type", "photo")}),
+        (None, {"fields": ("trade_name", "generic_name", "slug", "product_type")}),
         ("مصرف", {"fields": ("usage", "dosage", "timing")}),
         ("ترکیبات", {"fields": ("composition",)}),
         ("تولیدکننده", {"fields": ("manufacturer", "importer", "country_of_origin")}),
