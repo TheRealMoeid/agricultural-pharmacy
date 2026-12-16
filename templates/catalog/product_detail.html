@@ -129,10 +129,11 @@
       <dt class="font-bold">شرکت تولیدکننده</dt><dd>{{ product.manufacturer }}</dd>
       {% if product.importer %}<dt class="font-bold">شرکت واردکننده</dt><dd>{{ product.importer }}</dd>{% endif %}
       <dt class="font-bold">کشور سازنده</dt><dd>{{ product.country_of_origin }}</dd>
-      {% if product.production_date %}<dt class="font-bold">تاریخ تولید</dt><dd dir="ltr" class="text-end">{{ product.production_date|jalali_date }}</dd>{% endif %}
+      {% if product.production_date %}<dt class="font-bold">تاریخ تولید</dt><dd dir="ltr" class="text-end">{{ product.production_date|jalali_date }}</dd>
+      {% elif product.production_year %}<dt class="font-bold">{% if product.production_month %}تاریخ تولید{% else %}سال تولید{% endif %}</dt><dd dir="ltr" class="text-end">{{ product.production_partial_text|persian_digits }} میلادی</dd>{% endif %}
       {% if product.expiry_date %}<dt class="font-bold">تاریخ انقضا</dt><dd dir="ltr" class="text-end">{{ product.expiry_date|jalali_date }}</dd>
       {% elif product.computed_expiry_date %}<dt class="font-bold">تاریخ انقضا</dt><dd dir="ltr" class="text-end">{{ product.computed_expiry_date|jalali_date }}</dd>
-      {% elif product.expiry_year %}<dt class="font-bold">سال انقضا</dt><dd>{{ product.expiry_year|persian_digits }} میلادی</dd>
+      {% elif product.expiry_year %}<dt class="font-bold">{% if product.expiry_month %}تاریخ انقضا{% else %}سال انقضا{% endif %}</dt><dd dir="ltr" class="text-end">{{ product.expiry_partial_text|persian_digits }} میلادی</dd>
       {% elif product.shelf_life_months %}<dt class="font-bold">مدت اعتبار</dt><dd>{{ product.shelf_life_text|persian_digits }} پس از تولید</dd>{% endif %}
     </dl>
   </section>
