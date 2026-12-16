@@ -138,7 +138,7 @@ class ProductAdmin(admin.ModelAdmin):
         ("تولیدکننده", {"fields": ("manufacturer", "importer", "country_of_origin")}),
         # The expiry year and the shelf life are for packs that print only a
         # year or "two years after production" (D52); the two dates stay Jalali.
-        ("تاریخ‌ها", {"fields": ("production_date", "expiry_date", "expiry_year", "shelf_life_months")}),
+        ("تاریخ‌ها", {"fields": ("production_date", "production_year", "production_month", "expiry_date", "expiry_year", "expiry_month", "shelf_life_months")}),
         ("جست‌وجو", {"fields": ("crops", "pests")}),
         ("وضعیت", {"fields": ("is_available",)}),
     )
