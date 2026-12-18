@@ -26,7 +26,7 @@ docs/
 Repository-root documents:
 
 - [`../README.md`](../README.md) — project introduction, setup and local development.
-- [`../CHANGELOG.md`](../CHANGELOG.md) — delivery history. `Unreleased` means implemented in the current integration branch but not confirmed merged into `main`.
+- [`../CHANGELOG.md`](../CHANGELOG.md) — delivery history. `Unreleased` means changes not yet included in a merged delivery to `main`.
 - [`../SECURITY.md`](../SECURITY.md) — supported versions and vulnerability reporting.
 
 ## Which document is authoritative?

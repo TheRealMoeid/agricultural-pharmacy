@@ -1,7 +1,7 @@
 # Project structure
 
-Last reviewed: 2026-12-17
-Baseline: `phase4/08-product-image-gallery`. This map distinguishes files present on that integration branch from planned deployment or future work. It is not a claim that the branch has merged into `main`.
+Last reviewed: 2026-12-18
+Baseline: `main` at `f2f6273`, after PR #19 merged on 2026-12-18. This map distinguishes files present in the merged application from planned deployment or future work.
 
 Use [`../project/ARCHITECTURE.md`](../project/ARCHITECTURE.md) for component responsibilities and [`../INDEX.md`](../INDEX.md) for the documentation hierarchy.
 
@@ -48,7 +48,7 @@ The tree is a useful map, not an exhaustive listing of every package initializer
 | Path | Purpose / state |
 |---|---|
 | `README.md` | Project introduction, local setup, run commands, tests and documentation entry point. |
-| `CHANGELOG.md` | Historical delivery notes. Entries under `Unreleased` describe integration-branch work not confirmed merged into `main`. |
+| `CHANGELOG.md` | Historical delivery notes. Entries under `Unreleased` describe changes not yet included in a merged delivery to `main`. |
 | `SECURITY.md` | Supported-version policy and private vulnerability reporting. |
 | `.gitignore` | Excludes virtual environments, `.env`, uploaded `media/`, caches, local artifacts and generated files that should not be committed. |
 | `.gitattributes` | Enforces LF line endings (D24). |
@@ -187,7 +187,7 @@ These are scheduled for deployment and staging work; the hosting/domain choice r
 
 ## 9. Tests and verification
 
-Tests primarily live under `apps/<app>/tests/`. Run the repository suite from the root with `pytest`; keep test claims scoped to the commands actually run. On the 2026-12-17 integration-branch baseline, the catalog test subset reported 316 passes; see [`../planning/ROADMAP.md`](../planning/ROADMAP.md).
+Tests primarily live under `apps/<app>/tests/`. Run the repository suite from the root with `pytest`; keep test claims scoped to the commands actually run. The 2026-12-18 main baseline passed 1,081 tests locally; focused product-gallery tests passed 5. See [`../planning/ROADMAP.md`](../planning/ROADMAP.md).
 
 ## 10. Documentation paths
 

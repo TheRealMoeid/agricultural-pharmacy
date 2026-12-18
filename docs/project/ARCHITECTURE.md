@@ -1,9 +1,9 @@
 # Architecture
 
-Last reviewed: 2026-12-17
-Implementation baseline: `phase4/08-product-image-gallery` (integration branch). This document describes the code and decisions recorded for that branch; it does not assert that the branch has merged into `main`.
+Last reviewed: 2026-12-18
+Implementation baseline: `main` at `f2f6273`, after PR #19 merged on 2026-12-18.
 
-Status labels: **CONFIRMED** means an agreed requirement or decision; **IMPLEMENTED** means present in the stated branch; **PLANNED** means part of the intended work but not built; **OPEN** means awaiting a decision or external information.
+Status labels: **CONFIRMED** means an agreed requirement or decision; **IMPLEMENTED** means present in the reviewed `main` baseline; **PLANNED** means part of the intended work but not built; **OPEN** means awaiting a decision or external information.
 
 ## 1. Product and system goals
 
@@ -166,14 +166,14 @@ The target is a usable site on a weak mobile connection.
 
 The project uses pytest and pytest-django. Model constraints, admin behavior, search, forms, notifications, image processing, migrations and template behavior have automated coverage in the relevant app test directories.
 
-Recorded verification for `phase4/08-product-image-gallery` on 2026-12-17:
+Recorded local verification for the merged `main` baseline on 2026-12-18:
 
-- `pytest apps/catalog/tests -q`: **316 passed** (catalog test subset only).
+- `pytest`: **1,081 passed**.
+- `pytest apps/catalog/tests/test_product_gallery.py -q`: **5 passed**.
 - `python manage.py check`: no issues.
 - `python manage.py makemigrations --check --dry-run`: no changes detected.
-- `git diff --check`: clean.
 
-This is not a claim that the full repository suite contains only 316 tests. The remaining product-page/gallery review with real images is tracked in [`../planning/ROADMAP.md`](../planning/ROADMAP.md).
+These are local results, not a claim that GitHub Actions ran. Phase 4 task 6c remains unimplemented pending source materials; see [`../planning/ROADMAP.md`](../planning/ROADMAP.md).
 
 ## 13. Deployment
 

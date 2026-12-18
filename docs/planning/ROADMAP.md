@@ -1,14 +1,14 @@
 # Project roadmap and delivery status
 
-Last reviewed: 2026-12-17
-Current integration branch: `phase4/08-product-image-gallery`
-Scope: implementation and verification recorded on that branch. This document does **not** assert that its unmerged work is present in `main`.
+Last reviewed: 2026-12-18
+Main baseline reviewed: `f2f6273` (PR #19 merged on 2026-12-18).
+Scope: merged implementation and local verification on `main`. Phase 5 Task 01 documentation synchronization is in progress on `phase5/01-main-baseline-docs` and is not yet merged.
 
 ## Current position
 
-Phases 0–3 and phase 4 tasks 1–5b are recorded as merged into `main`. Phase 4 tasks 6a, 6b, the partial-date follow-up, 7 and 8 are implemented on the current integration branch. The current branch is the base for the remaining phase 4 visual pass; the main-branch merge status for tasks 6a onward has not been verified here.
+Phases 0–3 and phase 4 tasks 1–5b are merged into `main`. Phase 4 tasks 6a, 6b, the partial-date follow-up, 7 and 8 were merged through PR #19 on 2026-12-18. D51–D54 are approved and delivered. Phase 4 task 6c is **not implemented** and remains blocked pending source materials; it is not part of PR #19.
 
-The current catalog test suite passed **316 tests** on this branch. `python manage.py check`, `python manage.py makemigrations --check --dry-run` and `git diff --check` also passed. The 316 figure is the catalog test subset, not the full repository test count.
+Local verification on the merged baseline: `pytest` — **1,081 passed**; `pytest apps/catalog/tests/test_product_gallery.py -q` — **5 passed**; `python manage.py check` — no issues; `python manage.py makemigrations --check --dry-run` — no changes detected. These are local results and do not assert that GitHub Actions ran.
 
 ## Phase summary
 
@@ -18,8 +18,8 @@ The current catalog test suite passed **316 tests** on this branch. `python mana
 | 1 | Django skeleton, settings, core models, catalog and admin | Merged into `main` |
 | 2 | Tailwind/base template, search, product list and product detail | Merged into `main` |
 | 3 | Consultation forms/notifications, experts and contact/location pages | Merged into `main` |
-| 4 | Public pages, staff stock page, brand and product experience | In progress; see task table |
-| 5 | Test/performance pass and staging trial with Habibollah | Not started |
+| 4 | Public pages, staff stock page, brand and product experience | In progress; task 6c remains blocked and unimplemented |
+| 5 | Test/performance pass and staging trial with Habibollah | In progress; Task 01 documentation sync is being prepared; see Phase 5 tasks |
 | 6 | Deployment, backups and handover | Not started; hosting/domain decision D4 is parked |
 
 ## Phase 1 — completed
@@ -65,7 +65,7 @@ All tasks below are recorded as merged into `main`.
 
 ## Phase 4 — task status
 
-| Task | Branch / change | Status on `phase4/08-product-image-gallery` | Main merge |
+| Task | Change | Implementation status | Main delivery |
 |---|---|---|---|
 | 1 | `phase4/01-tap-counting` | Implemented | Merged |
 | 2 | `phase4/02-real-home-page` | Implemented | Merged |
@@ -74,43 +74,50 @@ All tasks below are recorded as merged into `main`.
 | 4b | `phase4/04b-header-on-scroll` | Implemented | Merged |
 | 5 | `phase4/05-error-pages` | Implemented | Merged |
 | 5b | `phase4/05b-pillow-upgrade` | Implemented | Merged |
-| 6a | `phase4/06a-branding` | Implemented; D51 | Not confirmed |
-| 6b | `phase4/06b-real-content-fit` | Implemented; D52 | Not confirmed |
-| 6b follow-up | `phase4/09-partial-product-dates` | Implemented; merged into task 8 branch by PR #18 | Not confirmed separately; included in integration branch |
-| 6c | `phase4/06c-visual-pass` | Not started; waiting for real product photographs and map screenshot | Not started |
-| 7 | `phase4/07-product-inquiry-ux` | Implemented; D53 | Included in current integration branch; main merge not confirmed |
-| 8 | `phase4/08-product-image-gallery` | Current integration branch; ordered gallery, up to six images; D54 | Current branch itself; main merge not confirmed |
+| 6a | `phase4/06a-branding` | Implemented; D51 | Merged in PR #19 |
+| 6b | `phase4/06b-real-content-fit` | Implemented; D52 | Merged in PR #19 |
+| 6b follow-up | `phase4/09-partial-product-dates` | Implemented; partial dates | Merged in PR #19 (follow-up originally integrated by PR #18) |
+| 6c | `phase4/06c-visual-pass` | **Not implemented — blocked pending source materials** | Not implemented |
+| 7 | `phase4/07-product-inquiry-ux` | Implemented; D53 | Merged in PR #19 |
+| 8 | `phase4/08-product-image-gallery` | Ordered gallery, up to six images; D54 | Merged in PR #19 |
 
-Tasks 6a–8 are implemented on the current integration branch. D51–D54 remain marked as pending formal merge into `main` in the decision log; implementation on a branch is not the same as a main-branch merge.
+Tasks 6a, 6b, the partial-date follow-up, 7 and 8 are present in `main` through PR #19. D51–D54 are approved and delivered. Task 6c is a separate, unimplemented visual/data pass; do not mark it complete or infer its inputs.
 
 ## Database and verification checkpoints
 
-Catalog migrations on the current branch:
+Catalog migrations on the merged `main` baseline:
 
 - `0005_real_product_data` — task 6b real-product fields and constraints.
 - `0006_product_image_gallery` — ordered `ProductImage` relation and transfer of existing `Product.photo` references.
 - `0007_product_expiry_month_product_production_month_and_more` — partial production/expiry date fields and related help text.
 
-Recorded checks on 2026-12-17:
+Recorded local verification on 2026-12-18:
 
 ```text
-pytest apps/catalog/tests -q                         316 passed
+pytest                                               1,081 passed
+pytest apps/catalog/tests/test_product_gallery.py -q   5 passed
 python manage.py check                               no issues
 python manage.py makemigrations --check --dry-run    no changes detected
-git diff --check                                     clean
 ```
 
-The current branch working tree was reported clean and up to date with `origin/phase4/08-product-image-gallery` after PR #18 was merged.
+These results were run locally against the merged baseline. They do not establish that a GitHub Actions workflow ran.
 
 ## Outstanding information and work
 
-### Needed from the store/client
+### Task 6c source materials — not yet available
 
-- Real product list and package/back-label details, including manufacturer, importer, country of origin, composition, dosage and the precision of production/expiry dates.
-- Crop and pest tags for the products.
+Task 6c remains **not implemented** until the following are supplied and verified:
+
+- Final product list and package/back-label details, including manufacturer, importer, country of origin, composition, dosage and the precision of production/expiry dates.
+- Verified crop and pest tags for the products.
 - Real product photographs.
-- Exact store map location, map-app choice and the map screenshot.
-- Telegram username and Rubika link entered into site settings.
+- Confirmed store location, chosen map app and the map screenshot.
+
+Do not invent missing facts, tags, photos or a map pin; retain empty optional fields and existing fallbacks.
+
+### Separate store configuration follow-up
+
+- Telegram username and Rubika link entered into site settings; this is separate from task 6c.
 
 ### Decisions and known follow-ups
 
@@ -122,12 +129,25 @@ The current branch working tree was reported clean and up to date with `origin/p
 - The phone number in `templates/500.html` is manually maintained and must be changed there if the site number changes.
 - A public FAQ page is not planned; `FaqItem` remains unused in the public site.
 
+## Phase 5 — planned work
+
+| Task | Scope | Status |
+|---|---|---|
+| 01 | Synchronize documentation with the merged `main` baseline | In progress; documentation patch prepared, not yet merged |
+| 02 | Add minimal GitHub Actions CI using PostgreSQL 17 | Not started |
+| 03 | Browser/functional QA; assess a minimal Playwright setup | Not started |
+| 04 | Measure mobile and low-bandwidth performance, then set evidence-based budgets | Not started |
+| 05 | Review security and production settings, including proxy/rate-limit assumptions | Not started |
+| 06 | Staging acceptance trial with Habibollah | Not started; requires a safe staging environment |
+
+Phase 5 does not include production deployment, backups or handover; those remain Phase 6. Do not treat local test results as CI evidence.
+
 ## Recommended next steps
 
-1. Complete collection of the product list, package labels, photos and map content.
-2. Perform phase 4 task 6c: visual review of product details/gallery using real data and images, on mobile and desktop.
-3. Review the current integration branch diff and merge history before treating tasks 6a–8 or D51–D54 as part of `main`.
-4. Plan phase 5 testing/performance and the staging trial with Habibollah.
+1. Finish and merge Phase 5 Task 01, the main-baseline documentation synchronization.
+2. Add PostgreSQL-backed CI, then perform browser/functional QA and measured low-bandwidth performance review.
+3. Complete the security/production-settings review before preparing a safe staging environment and the acceptance trial with Habibollah.
+4. Keep phase 4 task 6c blocked until the source materials listed above are supplied.
 5. Resolve D4 and plan phase 6 deployment, off-server backups, restore verification and handover.
 
 For detailed current behavior, use [`../features/CATALOG.md`](../features/CATALOG.md), [`../features/CONSULTATIONS.md`](../features/CONSULTATIONS.md) and [`../project/ARCHITECTURE.md`](../project/ARCHITECTURE.md). Historical deliveries remain in the root [`../../CHANGELOG.md`](../../CHANGELOG.md).

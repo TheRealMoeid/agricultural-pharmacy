@@ -1,7 +1,7 @@
 # Catalog and product experience
 
-Last reviewed: 2026-12-17
-Implementation baseline: `phase4/08-product-image-gallery` (integration branch; merge into `main` is not confirmed).
+Last reviewed: 2026-12-18
+Implementation baseline: `main` at `f2f6273`, after PR #19 merged on 2026-12-18.
 
 This is the single feature reference for product fields, package-date precision, image processing, the gallery and product-page behavior. Related architectural context is in [`../project/ARCHITECTURE.md`](../project/ARCHITECTURE.md); decision rationale is in [`../project/DECISIONS.md`](../project/DECISIONS.md).
 
@@ -72,7 +72,7 @@ Every gallery image uses the existing `WebPImageField` / Pillow pipeline (D31, D
 
 Only JPEG, PNG and WebP uploads are accepted, with the established 10 MB and 40-megapixel limits. Orientation is applied, metadata is discarded, and the original upload is not retained. Main and thumbnail files receive random `.webp` names under `media/products/`.
 
-Product pages load one main image initially. Thumbnail sources use small WebP variants and are lazy-loaded. Other full-size images are stored as `data-full-src` attributes and requested only when selected or opened. Product list queries prefetch `images` to avoid a per-product query when selecting the primary image.
+Product pages load one main image initially. Thumbnail sources use small WebP variants and are lazy-loaded. Full-size image URLs are supplied through server-rendered source links; the gallery reads the selected link's `href` and updates the main image and viewer link dynamically. URLs are not stored in `data-full-src` attributes. Product list queries prefetch `images` to avoid a per-product query when selecting the primary image.
 
 ### Admin workflow
 
@@ -151,7 +151,7 @@ The stylesheet defines a conventional `border-radius` fallback. Browsers support
 
 ## 6. Regression coverage and validation
 
-Catalog tests on the current integration branch cover:
+Catalog tests on the merged `main` baseline cover:
 
 - product data constraints and field cleaning;
 - Jalali admin date entry;
@@ -163,7 +163,7 @@ Catalog tests on the current integration branch cover:
 
 Relevant test modules include `test_product.py`, `test_product_real_data.py`, `test_product_partial_dates.py`, `test_product_photo.py`, `test_product_admin.py`, `test_product_gallery.py`, `test_product_gallery_migrations.py`, `test_product_detail.py` and `test_product_call_bar.py` under `apps/catalog/tests/`. Shared squircle geometry and its fallback are covered by `apps/core/tests/test_squircle.py`.
 
-Recorded branch result: `pytest apps/catalog/tests -q` — **316 passed** on `phase4/08-product-image-gallery` (2026-12-17). This is the catalog subset, not the full project suite.
+Recorded local verification on 2026-12-18: `pytest apps/catalog/tests/test_product_gallery.py -q` — **5 passed**; the full project suite passed **1,081 tests**. These figures are distinct scopes.
 
 After template/CSS changes, run `python scripts/tailwind.py build`, focused tests and then `pytest`. Before closing the visual pass, manually review:
 
@@ -175,4 +175,4 @@ After template/CSS changes, run `python scripts/tailwind.py build`, focused test
 - JavaScript disabled and a throttled mobile connection;
 - real package photographs and the primary image on both list and detail pages.
 
-Real product photos and the store-map screenshot remain outstanding inputs for task 6c. See [`../planning/ROADMAP.md`](../planning/ROADMAP.md).
+Task 6c is **not implemented**. It remains blocked pending real product photographs, the final verified product list and package labels, verified crop/pest tags, and the confirmed store location/map choice and screenshot. See [`../planning/ROADMAP.md`](../planning/ROADMAP.md).

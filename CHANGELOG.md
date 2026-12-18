@@ -1,9 +1,18 @@
 # Changelog
 
-What changed in each delivery, newest first. Entries under **Unreleased** describe work on the current integration branch and are not a claim that the work has merged into `main`.
+What changed in each delivery, newest first. **Unreleased** contains changes not yet included in a merged delivery to `main`; dated headings record delivered work.
 
 ## Unreleased
 
+### Phase 5, task 01: main-branch documentation synchronization
+
+- Align the project documentation with the `main` baseline after PR #19, correct the D51–D54 and phase 4 task status, and record that phase 4 task 6c remains unimplemented pending source materials.
+
+## 2026-12-18 — Phase 4 integration (PR #19)
+
+PR #19 merged into `main` on 2026-12-18, bringing phase 4 tasks 6a, 6b, the partial-date follow-up, 7 and 8 into the main baseline. D51–D54 are approved and delivered. The gallery JavaScript was updated to use server-rendered source links instead of `data-full-src` attributes; all three CodeQL review threads on that file were resolved.
+
+Local verification on the merged baseline: full suite **1,081 passed**; focused product-gallery suite **5 passed**; `manage.py check` reported no issues; `makemigrations --check --dry-run` reported no changes. These are local results, not a claim about GitHub Actions.
 ### 2026-12-16 — Phase 4, task 8: product image gallery (D54)
 
 - Replaced the single product-photo model field with an ordered `ProductImage` relation supporting up to six images per product.
@@ -20,7 +29,7 @@ What changed in each delivery, newest first. Entries under **Unreleased** descri
 
 - Added `production_year`, `production_month` and `expiry_month` so package labels that show only a year or year/month can be recorded without inventing a day.
 - Migration `catalog.0007_product_expiry_month_product_production_month_and_more` adds the partial-date fields and updates their admin help text. Validation checks month/year requirements, consistency with full dates and production/expiry chronology.
-- The change was merged into `phase4/08-product-image-gallery` through PR #18. This is not a statement that the integration branch has been merged into `main`.
+- The follow-up was included in PR #19 and merged into `main` on 2026-12-18.
 
 ### 2026-12-14 — Phase 4, task 6b: fit products to the real product notes
 
