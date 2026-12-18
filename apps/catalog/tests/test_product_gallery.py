@@ -33,7 +33,7 @@ def test_a_single_image_is_the_main_image_and_can_open_the_viewer(client, produc
 
     assert f'href="{gallery_image.image.url}" data-gallery-open' in html
     assert f'data-gallery-main-image src="{gallery_image.image.url}"' in html
-    assert f'data-full-src="{gallery_image.image.url}"' in html
+    assert 'data-gallery-thumbnail' not in html
     assert '<dialog data-gallery-dialog' in html
     assert 'data-gallery-zoom-in' in html
     assert 'data-gallery-zoom-out' in html
@@ -49,8 +49,10 @@ def test_multiple_images_render_ordered_thumbnails_and_selected_primary(client, 
     html = detail_html(client, product)
 
     assert html.index(first.image.url) < html.index(second.image.url)
-    assert f'data-gallery-index="0" data-full-src="{first.image.url}"' in html
-    assert f'data-gallery-index="1" data-full-src="{second.image.url}"' in html
+    assert f'data-gallery-index="0" data-gallery-thumbnail' in html
+    assert f'data-gallery-index="1" data-gallery-thumbnail' in html
+    assert f'href="{first.image.url}" data-gallery-source hidden' in html
+    assert f'href="{second.image.url}" data-gallery-source hidden' in html
     assert 'aria-pressed="true"' in html
     assert html.count('data-gallery-thumbnail') == 2
     assert f'<img data-gallery-main-image src="{first.image.url}"' in html
@@ -87,3 +89,9 @@ def test_the_gallery_javascript_is_local_and_has_no_framework_dependency():
     assert "MAX_ZOOM = 4" in script
     assert "fetch(" not in script
     assert "https://" not in script
+    assert 'thumbnail.parentNode.querySelector("[data-gallery-source]")' in script
+    assert "src: sourceLink.href" in script
+    assert 'thumbnail.getAttribute("data-full-src")' not in script
+    assert "mainImage.src = images[index].src;" in script
+    assert "mainLink.href = images[index].src;" in script
+    assert "viewerImage.src = images[index].src;" in script

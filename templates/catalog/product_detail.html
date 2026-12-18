@@ -33,14 +33,14 @@
         {% if product_images|length > 1 %}
         <div role="group" aria-label="تصاویر محصول" class="flex gap-2 overflow-x-auto py-1">
           {% for gallery_image in product_images %}
-          <button type="button" data-gallery-thumbnail data-gallery-index="{{ forloop.counter0 }}" data-full-src="{{ gallery_image.image.url }}" data-alt="{{ product.trade_name }} - تصویر محصول" aria-label="نمایش تصویر {{ forloop.counter }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" class="product-gallery-thumb size-20 shrink-0 overflow-hidden rounded-lg squircle border-2 border-stone-200 bg-white p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-800">
-            <img src="{{ gallery_image.image.thumb_url }}" alt="" width="320" height="320" loading="lazy" decoding="async" class="size-full object-contain">
-          </button>
+          <div class="shrink-0">
+            <button type="button" data-gallery-thumbnail data-gallery-index="{{ forloop.counter0 }}" data-alt="{{ product.trade_name }} - تصویر محصول" aria-label="نمایش تصویر {{ forloop.counter }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" class="product-gallery-thumb size-20 shrink-0 overflow-hidden rounded-lg squircle border-2 border-stone-200 bg-white p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-800">
+              <img src="{{ gallery_image.image.thumb_url }}" alt="" width="320" height="320" loading="lazy" decoding="async" class="size-full object-contain">
+            </button>
+            <a href="{{ gallery_image.image.url }}" data-gallery-source hidden tabindex="-1" aria-hidden="true"></a>
+          </div>
           {% endfor %}
         </div>
-        {% else %}
-        {# Keep a one-image gallery initialized so the click-to-open viewer works too. #}
-        <button type="button" data-gallery-thumbnail data-gallery-index="0" data-full-src="{{ product_images.0.image.url }}" data-alt="{{ product.trade_name }} - تصویر محصول" aria-label="تصویر اصلی محصول" aria-pressed="true" class="hidden"></button>
         {% endif %}
       </div>
 

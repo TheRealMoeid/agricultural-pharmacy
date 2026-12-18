@@ -64,8 +64,13 @@
 
   for (var i = 0; i < thumbnailButtons.length; i += 1) {
     var thumbnail = thumbnailButtons[i];
+    // Full-size URLs are server-rendered in a sibling link. Read its URL
+    // property instead of copying raw data-* text into URL-valued properties.
+    var sourceLink = thumbnail.parentNode.querySelector("[data-gallery-source]");
+    if (!sourceLink) continue;
+
     images.push({
-      src: thumbnail.getAttribute("data-full-src"),
+      src: sourceLink.href,
       alt: thumbnail.getAttribute("data-alt") || mainImage.alt
     });
   }
