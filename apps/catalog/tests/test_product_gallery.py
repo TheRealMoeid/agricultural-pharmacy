@@ -1,4 +1,5 @@
 """Public product gallery markup, selection and progressive enhancement (D53)."""
+from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
@@ -10,6 +11,19 @@ from apps.catalog.models import Product, ProductImage
 from .conftest import make_image_bytes
 
 pytestmark = pytest.mark.django_db
+
+
+class GalleryThumbnailParser(HTMLParser):
+    """Collect thumbnail indexes without depending on HTML attribute order."""
+
+    def __init__(self):
+        super().__init__()
+        self.indexes = []
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        if tag == "button" and "data-gallery-thumbnail" in attributes:
+            self.indexes.append(attributes.get("data-gallery-index"))
 
 
 def make_image(product, name, order):
@@ -49,8 +63,11 @@ def test_multiple_images_render_ordered_thumbnails_and_selected_primary(client, 
     html = detail_html(client, product)
 
     assert html.index(first.image.url) < html.index(second.image.url)
-    assert f'data-gallery-index="0" data-gallery-thumbnail' in html
-    assert f'data-gallery-index="1" data-gallery-thumbnail' in html
+
+    thumbnails = GalleryThumbnailParser()
+    thumbnails.feed(html)
+    assert thumbnails.indexes == ["0", "1"]
+
     assert f'href="{first.image.url}" data-gallery-source hidden' in html
     assert f'href="{second.image.url}" data-gallery-source hidden' in html
     assert 'aria-pressed="true"' in html
