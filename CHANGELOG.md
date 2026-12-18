@@ -4,9 +4,11 @@ What changed in each delivery, newest first. **Unreleased** contains changes not
 
 ## Unreleased
 
-### Phase 5, task 01: main-branch documentation synchronization
+## 2026-12-18 — Phase 5, task 01: documentation baseline synchronization
 
-- Align the project documentation with the `main` baseline after PR #19, correct the D51–D54 and phase 4 task status, and record that phase 4 task 6c remains unimplemented pending source materials.
+- Synchronized the project documentation with the merged `main` baseline after PR #19.
+- Recorded D51–D54 as approved and merged, updated the Phase 4 and Phase 5 roadmap, and retained task 6c as unimplemented pending source materials.
+- Merged into `main` as `a0bc225` (source commit `b441d10`).
 
 ## 2026-12-18 — Phase 4 integration (PR #19)
 

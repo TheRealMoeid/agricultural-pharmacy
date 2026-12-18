@@ -1,8 +1,9 @@
 # Project roadmap and delivery status
 
 Last reviewed: 2026-12-18
-Main baseline reviewed: `f2f6273` (PR #19 merged on 2026-12-18).
-Scope: merged implementation and local verification on `main`. Phase 5 Task 01 documentation synchronization is in progress on `phase5/01-main-baseline-docs` and is not yet merged.
+Main implementation baseline: `f2f6273` (PR #19 merged on 2026-12-18).
+Documentation baseline: `main` at `a0bc225` (Phase 5 Task 01 merged on 2026-12-18; source commit `b441d10`).
+Scope: merged implementation and local verification on `main`.
 
 ## Current position
 
@@ -19,7 +20,7 @@ Local verification on the merged baseline: `pytest` — **1,081 passed**; `pytes
 | 2 | Tailwind/base template, search, product list and product detail | Merged into `main` |
 | 3 | Consultation forms/notifications, experts and contact/location pages | Merged into `main` |
 | 4 | Public pages, staff stock page, brand and product experience | In progress; task 6c remains blocked and unimplemented |
-| 5 | Test/performance pass and staging trial with Habibollah | In progress; Task 01 documentation sync is being prepared; see Phase 5 tasks |
+| 5 | Test/performance pass and staging trial with Habibollah | In progress; Task 01 complete; see Phase 5 tasks |
 | 6 | Deployment, backups and handover | Not started; hosting/domain decision D4 is parked |
 
 ## Phase 1 — completed
@@ -133,7 +134,7 @@ Do not invent missing facts, tags, photos or a map pin; retain empty optional fi
 
 | Task | Scope | Status |
 |---|---|---|
-| 01 | Synchronize documentation with the merged `main` baseline | In progress; documentation patch prepared, not yet merged |
+| 01 | Synchronize documentation with the merged `main` baseline | Complete; merged into `main` as `b441d10` (merge commit `a0bc225`) |
 | 02 | Add minimal GitHub Actions CI using PostgreSQL 17 | Not started |
 | 03 | Browser/functional QA; assess a minimal Playwright setup | Not started |
 | 04 | Measure mobile and low-bandwidth performance, then set evidence-based budgets | Not started |
@@ -144,10 +145,12 @@ Phase 5 does not include production deployment, backups or handover; those remai
 
 ## Recommended next steps
 
-1. Finish and merge Phase 5 Task 01, the main-baseline documentation synchronization.
-2. Add PostgreSQL-backed CI, then perform browser/functional QA and measured low-bandwidth performance review.
-3. Complete the security/production-settings review before preparing a safe staging environment and the acceptance trial with Habibollah.
-4. Keep phase 4 task 6c blocked until the source materials listed above are supplied.
-5. Resolve D4 and plan phase 6 deployment, off-server backups, restore verification and handover.
+1. Add minimal GitHub Actions CI using PostgreSQL 17.
+2. Perform browser/functional QA and assess a minimal Playwright setup.
+3. Measure mobile and low-bandwidth performance, then set evidence-based budgets.
+4. Review security and production settings, including proxy and rate-limit assumptions.
+5. Prepare a safe staging environment and run the acceptance trial with Habibollah.
+6. Keep phase 4 task 6c blocked until the source materials listed above are supplied.
+7. Resolve D4 and plan phase 6 deployment, off-server backups, restore verification and handover.
 
 For detailed current behavior, use [`../features/CATALOG.md`](../features/CATALOG.md), [`../features/CONSULTATIONS.md`](../features/CONSULTATIONS.md) and [`../project/ARCHITECTURE.md`](../project/ARCHITECTURE.md). Historical deliveries remain in the root [`../../CHANGELOG.md`](../../CHANGELOG.md).
