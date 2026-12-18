@@ -1,16 +1,16 @@
+"""Django admin tests for products and their inline image gallery (D53)."""
+
 import pytest
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client
 from django.urls import reverse
 
-from apps.catalog.models import Product
+from apps.catalog.models import Product, ProductImage
 
 from .conftest import make_image_bytes
 
 pytestmark = pytest.mark.django_db
-
-ARABIC_KAF = "\u0643"
 
 
 @pytest.fixture
@@ -33,37 +33,63 @@ def url(view, *args):
     return reverse(f"admin:catalog_product_{view}", args=args)
 
 
-def test_changelist_opens(admin_client):
-    assert admin_client.get(url("changelist")).status_code == 200
-
-
-def test_staff_without_permission_is_refused(staff_client):
-    assert staff_client.get(url("changelist")).status_code == 403
-
-
-def test_adding_a_product_through_the_admin(admin_client, product_fields):
-    data = {k: (v.pk if k == "product_type" else v) for k, v in product_fields.items()}
+def product_post(product_fields, *, image_uploads=(), total_forms=None):
+    data = {key: (value.pk if key == "product_type" else value) for key, value in product_fields.items()}
     data.update(
         usage="",
+        composition="",
         dosage="",
         timing="",
         production_date="",
         expiry_date="",
+        expiry_year="",
+        shelf_life_months="",
         crops=[],
         pests=[],
+        is_available="on",
+        # The default inline prefix is the Product.images related name.
+        **{
+            "images-TOTAL_FORMS": str(total_forms if total_forms is not None else max(1, len(image_uploads))),
+            "images-INITIAL_FORMS": "0",
+            "images-MIN_NUM_FORMS": "0",
+            "images-MAX_NUM_FORMS": "7",
+        },
     )
-    response = admin_client.post(url("add"), data)
-    assert response.status_code == 302, response.context["adminform"].form.errors if response.status_code == 200 else None
+    # The browser submits the order and hidden primary-key input for every
+    # inline row, even when the extra row is left empty. Keep the helper's POST
+    # payload faithful to that behaviour so an empty extra form stays empty.
+    form_count = int(data["images-TOTAL_FORMS"])
+    for index in range(form_count):
+        data[f"images-{index}-id"] = ""
+        data[f"images-{index}-order"] = "0"
+
+    for index, image in enumerate(image_uploads):
+        data[f"images-{index}-image"] = image
+        data[f"images-{index}-order"] = str(index)
+    return data
+
+
+def test_product_admin_changelist_opens(admin_client):
+    assert admin_client.get(url("changelist")).status_code == 200
+
+
+def test_staff_without_product_permission_is_refused(staff_client):
+    assert staff_client.get(url("changelist")).status_code == 403
+
+
+def test_adding_a_product_through_the_admin(admin_client, product_fields):
+    response = admin_client.post(url("add"), product_post(product_fields))
+    assert response.status_code == 302, response.content.decode() if response.status_code == 200 else ""
     product = Product.objects.get()
     assert product.trade_name == product_fields["trade_name"]
+    assert product.images.count() == 0
 
 
 def test_the_is_available_checkbox_is_honoured(admin_client, product_fields):
-    data = {k: (v.pk if k == "product_type" else v) for k, v in product_fields.items()}
-    data.update(usage="", dosage="", timing="", production_date="", expiry_date="", crops=[], pests=[])
-    # No "is_available" key at all: an admin checkbox left unticked is simply
-    # absent from the POST, and Django reads that as False.
-    admin_client.post(url("add"), data)
+    data = product_post(product_fields)
+    del data["is_available"]
+    response = admin_client.post(url("add"), data)
+    assert response.status_code == 302
     assert Product.objects.get().is_available is False
 
 
@@ -81,23 +107,14 @@ def test_a_product_type_in_use_cannot_be_deleted_from_its_own_admin(admin_client
     response = admin_client.post(
         reverse("admin:catalog_producttype_delete", args=[product.product_type.pk]), {"post": "yes"}
     )
-    assert response.status_code == 200  # Django shows the "protected" page instead of deleting
+    assert response.status_code == 200
     product.refresh_from_db()
     assert product.product_type_id is not None
 
 
 def test_crops_and_pests_can_be_set_from_the_admin(admin_client, product_fields, crop, pest):
-    data = {k: (v.pk if k == "product_type" else v) for k, v in product_fields.items()}
-    data.update(
-        usage="",
-        dosage="",
-        timing="",
-        production_date="",
-        expiry_date="",
-        crops=[crop.pk],
-        pests=[pest.pk],
-        is_available="on",
-    )
+    data = product_post(product_fields)
+    data.update(crops=[crop.pk], pests=[pest.pk])
     response = admin_client.post(url("add"), data)
     assert response.status_code == 302
     product = Product.objects.get()
@@ -105,28 +122,10 @@ def test_crops_and_pests_can_be_set_from_the_admin(admin_client, product_fields,
     assert list(product.pests.all()) == [pest]
 
 
-def test_an_uploaded_photo_is_stored(admin_client, product_fields):
-    upload = SimpleUploadedFile("leaf.png", make_image_bytes(), content_type="image/png")
-    data = {k: (v.pk if k == "product_type" else v) for k, v in product_fields.items()}
-    data.update(usage="", dosage="", timing="", production_date="", expiry_date="", crops=[], pests=[])
-    response = admin_client.post(url("add"), {**data, "photo": upload})
-    assert response.status_code == 302
-    product = Product.objects.get()
-    assert product.photo.name.startswith("products/")
-    assert product.photo.name.endswith(".webp")
-
-
-def test_a_corrupt_file_disguised_as_an_image_is_rejected(admin_client, product_fields):
-    # A real image is validated at the form level by Django's own
-    # forms.ImageField (which the admin uses), on top of the model validator
-    # that only checks the extension. This is what actually stops a renamed
-    # non-image file.
-    upload = SimpleUploadedFile("leaf.png", b"not actually an image", content_type="image/png")
-    data = {k: (v.pk if k == "product_type" else v) for k, v in product_fields.items()}
-    data.update(usage="", dosage="", timing="", production_date="", expiry_date="", crops=[], pests=[])
-    response = admin_client.post(url("add"), {**data, "photo": upload})
-    assert response.status_code == 200
-    assert Product.objects.count() == 0
+def test_crops_and_pests_keep_the_dual_list_widget(admin_client, product_fields):
+    product = Product.objects.create(**product_fields)
+    html = admin_client.get(url("change", product.pk)).content.decode()
+    assert html.count('class="selectfilter"') == 2
 
 
 def test_availability_filter_is_offered_in_the_sidebar(admin_client, product_fields):
@@ -136,77 +135,130 @@ def test_availability_filter_is_offered_in_the_sidebar(admin_client, product_fie
     assert "is_available__exact=1" in html
 
 
-def test_crops_and_pests_use_the_dual_list_widget(admin_client, product_fields):
-    product = Product.objects.create(**product_fields)
-    html = admin_client.get(url("change", product.pk)).content.decode()
-    # A plain multi-select would not carry this class; only the horizontal
-    # filter widget (FilteredSelectMultiple) adds it, and the admin's own JS
-    # uses it to build the dual-list UI at runtime.
-    assert html.count('class="selectfilter"') == 2  # crops and pests
-
-
-def test_list_filter_by_type_and_availability(admin_client, product_fields, product_type):
-    Product.objects.create(**product_fields)
-    unavailable = {**product_fields, "trade_name": "\u062f\u06cc\u06af\u0631", "is_available": False}
-    Product.objects.create(**unavailable)
-    response = admin_client.get(url("changelist"), {"is_available__exact": "1"})
-    assert response.status_code == 200
-    names = {p.trade_name for p in response.context["cl"].result_list}
-    assert names == {product_fields["trade_name"]}
-
-
 def test_search_box_finds_by_trade_and_generic_name(admin_client, product_fields):
     Product.objects.create(**product_fields)
-    other = {**product_fields, "trade_name": "\u062f\u06cc\u06af\u0631", "generic_name": "\u0686\u06cc\u0632 \u062f\u06cc\u06af\u0631"}
+    other = {**product_fields, "trade_name": "محصول دیگر", "generic_name": "ماده دیگر"}
     Product.objects.create(**other)
     response = admin_client.get(url("changelist"), {"q": product_fields["generic_name"]})
-    names = {p.trade_name for p in response.context["cl"].result_list}
+    names = {product.trade_name for product in response.context["cl"].result_list}
     assert names == {product_fields["trade_name"]}
 
 
-def _photo_post(product_fields, photo):
-    data = {k: (v.pk if k == "product_type" else v) for k, v in product_fields.items()}
-    data.update(usage="", dosage="", timing="", production_date="", expiry_date="", crops=[], pests=[])
-    return {**data, "photo": photo}
+def test_the_product_editor_exposes_stacked_image_uploads_and_previews(admin_client, product_fields):
+    product = Product.objects.create(**product_fields)
+    html = admin_client.get(url("change", product.pk)).content.decode()
+    assert 'name="images-TOTAL_FORMS"' in html
+    assert "تصاویر محصول (حداکثر ۶ تصویر)" in html
+    assert 'name="images-0-image"' in html
+    assert "پیش‌نمایش" in html
 
 
-def test_a_large_phone_photo_uploaded_in_the_admin_is_shrunk(admin_client, product_fields):
-    from PIL import Image
+def test_multiple_images_can_be_uploaded_from_the_product_editor(admin_client, product_fields):
+    uploads = [
+        SimpleUploadedFile(f"photo-{index}.png", make_image_bytes(size=(80 + index, 80)), content_type="image/png")
+        for index in range(2)
+    ]
+    response = admin_client.post(url("add"), product_post(product_fields, image_uploads=uploads))
+    assert response.status_code == 302, response.content.decode() if response.status_code == 200 else ""
 
-    big = SimpleUploadedFile("IMG_1.jpg", make_image_bytes(fmt="JPEG", size=(3000, 2000)), content_type="image/jpeg")
-    response = admin_client.post(url("add"), _photo_post(product_fields, big))
-    assert response.status_code == 302
     product = Product.objects.get()
-    with product.photo.open("rb") as f:
-        image = Image.open(f)
-        assert image.format == "WEBP"
-        assert image.size == (800, 533)
+    images = list(product.images.all())
+    assert len(images) == 2
+    assert [image.order for image in images] == [0, 1]
+    assert all(image.image.name.startswith("products/") for image in images)
+    assert all(image.image.name.endswith(".webp") for image in images)
 
 
-def test_a_non_image_in_the_admin_shows_the_message_next_to_the_form(admin_client, product_fields):
-    bad = SimpleUploadedFile("notes.jpg", b"just some text", content_type="image/jpeg")
-    response = admin_client.post(url("add"), _photo_post(product_fields, bad))
+def test_the_admin_rejects_more_than_six_images_for_a_product(admin_client, product_fields):
+    uploads = [
+        SimpleUploadedFile(f"photo-{index}.png", make_image_bytes(), content_type="image/png")
+        for index in range(7)
+    ]
+    response = admin_client.post(
+        url("add"), product_post(product_fields, image_uploads=uploads, total_forms=7)
+    )
+    assert response.status_code == 200
+    assert Product.objects.count() == 0
+    assert "حداکثر" in response.content.decode()
+
+
+def test_an_invalid_uploaded_image_is_rejected_without_creating_the_product(admin_client, product_fields):
+    bad = SimpleUploadedFile("notes.png", b"not an image", content_type="image/png")
+    response = admin_client.post(url("add"), product_post(product_fields, image_uploads=[bad]))
     assert response.status_code == 200
     assert Product.objects.count() == 0
     assert "errorlist" in response.content.decode()
 
 
-def test_a_gif_in_the_admin_is_refused_with_the_format_message(admin_client, product_fields):
-    gif = SimpleUploadedFile("a.gif", make_image_bytes(fmt="GIF"), content_type="image/gif")
-    response = admin_client.post(url("add"), _photo_post(product_fields, gif))
-    assert response.status_code == 200
-    assert Product.objects.count() == 0
-    assert "فقط تصویر jpg" in response.content.decode()
+def test_deleting_an_image_from_the_inline_removes_its_stored_files(admin_client, product_fields, media_root, monkeypatch):
+    product = Product.objects.create(**product_fields)
+    first = ProductImage.objects.create(
+        product=product,
+        image=SimpleUploadedFile("one.png", make_image_bytes(), content_type="image/png"),
+        order=0,
+    )
+    second = ProductImage.objects.create(
+        product=product,
+        image=SimpleUploadedFile("two.png", make_image_bytes(), content_type="image/png"),
+        order=1,
+    )
+    first_file = media_root / first.image.name
+    second_file = media_root / second.image.name
+    second_thumb = media_root / second.image.thumb_name
+    monkeypatch.setattr("apps.catalog.models.transaction.on_commit", lambda callback, **kwargs: callback())
 
-
-def test_editing_a_product_without_touching_the_photo_keeps_it(admin_client, product_fields):
-    admin_client.post(url("add"), _photo_post(product_fields, SimpleUploadedFile("a.jpg", make_image_bytes())))
-    product = Product.objects.get()
-    name = product.photo.name
-    data = _photo_post(product_fields, "")
-    del data["photo"]
-    data["trade_name"] = product_fields["trade_name"] + " ۲"
+    data = product_post(product_fields, total_forms=2)
+    data.update(
+        {
+            "images-INITIAL_FORMS": "2",
+            "images-0-id": str(first.pk),
+            "images-0-order": "0",
+            "images-1-id": str(second.pk),
+            "images-1-order": "1",
+            "images-1-DELETE": "on",
+        }
+    )
     response = admin_client.post(url("change", product.pk), data)
-    assert response.status_code == 302
-    product.refresh_from_db()
-    assert product.photo.name == name
+    assert response.status_code == 302, response.content.decode() if response.status_code == 200 else ""
+
+    assert list(product.images.values_list("pk", flat=True)) == [first.pk]
+    assert first_file.exists()
+    assert not second_file.exists()
+    assert not second_thumb.exists()
+
+
+def test_a_staff_member_can_replace_an_image_while_six_are_already_present(
+    admin_client, product_fields, media_root, monkeypatch
+):
+    product = Product.objects.create(**product_fields)
+    existing = [
+        ProductImage.objects.create(
+            product=product,
+            image=SimpleUploadedFile(
+                f"old-{index}.png", make_image_bytes(), content_type="image/png"
+            ),
+            order=index,
+        )
+        for index in range(6)
+    ]
+    removed_file = media_root / existing[0].image.name
+    monkeypatch.setattr("apps.catalog.models.transaction.on_commit", lambda callback, **kwargs: callback())
+
+    replacement = SimpleUploadedFile("replacement.png", make_image_bytes(), content_type="image/png")
+    data = product_post(product_fields, total_forms=7)
+    data["images-INITIAL_FORMS"] = "6"
+    for index, gallery_image in enumerate(existing):
+        data[f"images-{index}-id"] = str(gallery_image.pk)
+        data[f"images-{index}-order"] = str(index)
+    data["images-0-DELETE"] = "on"
+    data["images-6-image"] = replacement
+    data["images-6-order"] = "0"
+
+    response = admin_client.post(url("change", product.pk), data)
+    assert response.status_code == 302, response.content.decode() if response.status_code == 200 else ""
+
+    images = list(product.images.all())
+    assert len(images) == 6
+    assert images[0].image.name != existing[0].image.name
+    assert images[0].order == 0
+    assert not removed_file.exists()

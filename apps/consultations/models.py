@@ -2,8 +2,11 @@
 
 The record is the source of truth. A request is saved first and the
 notification (SMS, Telegram, ...) is attempted afterwards, so a failed
-notification never loses it; the outcome is stored on the request itself
-(phase 3 fills it in, this task only gives it a place).
+notification never loses it; the outcome is stored on the request itself.
+
+A question can be tied to the product page it started from. The optional
+foreign key stores the real product record, rather than trusting a name typed
+into the message. If a product is later deleted, the request itself remains.
 
 The phone number is personal data: it is shown to logged-in staff only, so it
 is deliberately left out of __str__(), which ends up in logs and admin messages.
@@ -49,6 +52,15 @@ class ConsultationRequest(models.Model):
         blank=True,
         validators=[MaxLengthValidator(MESSAGE_MAX_LENGTH)],
         help_text="برای پرسش از کارشناس لازم است؛ برای بازدید از مزرعه اختیاری.",
+    )
+    product = models.ForeignKey(
+        "catalog.Product",
+        verbose_name="محصول مرتبط",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="consultation_requests",
+        help_text="برای پرسشی که از صفحه یک محصول آغاز شده، به‌صورت خودکار ثبت می‌شود.",
     )
     crop = models.ForeignKey(
         "catalog.Crop",
@@ -114,6 +126,8 @@ class ConsultationRequest(models.Model):
             errors["message"] = "برای پرسش از کارشناس، متن پرسش را بنویسید."
         if self.kind == self.Kind.FARM_VISIT and not self.village_or_address:
             errors["village_or_address"] = "برای بازدید از مزرعه، روستا یا نشانی مزرعه را بنویسید."
+        if self.kind == self.Kind.FARM_VISIT and self.product_id:
+            errors["product"] = "محصول مرتبط فقط برای پرسش از کارشناس قابل ثبت است."
         if errors:
             raise ValidationError(errors)
 

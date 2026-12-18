@@ -1,8 +1,26 @@
 # Changelog
 
-What changed in each merged task, newest first.
+What changed in each delivery, newest first. Entries under **Unreleased** describe work on the current integration branch and are not a claim that the work has merged into `main`.
 
 ## Unreleased
+
+### 2026-12-16 — Phase 4, task 8: product image gallery (D54)
+
+- Replaced the single product-photo model field with an ordered `ProductImage` relation supporting up to six images per product.
+- The first ordered image is primary and is used by product-list cards. Product details provide a primary image, selectable thumbnails and a keyboard-accessible viewer with previous/next and zoom controls.
+- Migration `catalog.0006_product_image_gallery` transfers existing `Product.photo` references without re-encoding or moving existing media files. A Python compatibility property remains for older scripts/tests.
+
+### 2026-12-16 — Phase 4, task 7: product-aware consultation (D53)
+
+- Product detail pages provide a separate expert-question action that carries the product ID to the consultation form.
+- `ConsultationRequest.product` is an optional foreign key using `SET_NULL`; only expert questions may store it. The product is resolved server-side from the query string, not accepted as a posted form field.
+- The product context is shown in the request workflow and staff inbox; general questions and farm-visit requests remain supported.
+
+### 2026-12-16 — Phase 4, task 6b follow-up: partial package dates
+
+- Added `production_year`, `production_month` and `expiry_month` so package labels that show only a year or year/month can be recorded without inventing a day.
+- Migration `catalog.0007_product_expiry_month_product_production_month_and_more` adds the partial-date fields and updates their admin help text. Validation checks month/year requirements, consistency with full dates and production/expiry chronology.
+- The change was merged into `phase4/08-product-image-gallery` through PR #18. This is not a statement that the integration branch has been merged into `main`.
 
 ### 2026-12-14 — Phase 4, task 6b: fit products to the real product notes
 
@@ -30,7 +48,7 @@ What changed in each merged task, newest first.
 - Django's own admin image field still opens an upload with all formats before our validator runs. Replacing it is a possible follow-up and is not part of this task.
 - 8 new tests in `apps/core/tests/test_images_formats.py`. The whole suite passes on Pillow 13.0.0, Django 5.2.20 and Python 3.14.7 (995 tests); the photo size budgets needed no change. Dependabot should close the alerts after it rescans `main`.
 - Python: the project is now developed on 3.14. The docs say "3.13 or newer" instead of 3.13; D18 is otherwise unchanged.
-- Follow-ups, not part of this task: D49 (the 404 and 500 pages) is still listed as proposed in `docs/DECISIONS.md` and `docs/CLAUDE.md` although task 5 is merged; `docs/CLAUDE.md`, section 10, still tells Moeid to apply task 5.
+- Follow-ups, not part of this task: D49 (the 404 and 500 pages) is still listed as proposed in `docs/project/DECISIONS.md` and `docs/CLAUDE.md` although task 5 is merged; `docs/CLAUDE.md`, section 10, still tells Moeid to apply task 5.
 
 ### 2026-11-30 — Phase 4, task 5: site-styled 404 and 500 pages
 
@@ -193,7 +211,7 @@ What changed in each merged task, newest first.
 
 - Added `apps/core/jalali.py`: Gregorian/Jalali conversion, ported from the standard published algorithm (the same one jalaali-js and most Persian software use), not a third-party package (D23). Tested against several independently sourced Nowruz dates, the published reference `jalCal()` output for 1390-1393, and an exhaustive day-by-day round trip from 1800 to 2250.
 - Added `apps/core/forms.py` with `JalaliDateField`: a text field that reads Persian, Arabic-Indic or ASCII digits with "/" or "-" separators, parses them as a Jalali date, and converts to/from the Gregorian date the model actually stores. Wired into `ProductAdmin` for `production_date` and `expiry_date` via `formfield_overrides`, so both fields are now typed and shown in Jalali in the admin, matching D23.
-- Known limitation, not something this patch can fix on its own: the standard arithmetic Jalali algorithm has a documented, currently unresolved one-day discrepancy against the true astronomically-observed Iranian calendar for the Esfand 1403 / Farvardin 1404 boundary (around 20-21 March 2025) -- see the new note in `docs/DECISIONS.md`. 77 new tests.
+- Known limitation, not something this patch can fix on its own: the standard arithmetic Jalali algorithm has a documented, currently unresolved one-day discrepancy against the true astronomically-observed Iranian calendar for the Esfand 1403 / Farvardin 1404 boundary (around 20-21 March 2025) -- see the new note in `docs/project/DECISIONS.md`. 77 new tests.
 
 ### 2026-10-23 — Phase 1, task 7: product model
 
@@ -245,9 +263,9 @@ What changed in each merged task, newest first.
 
 ### 2026-10-20 — Phase 1, task 1: repo basics
 
-- Added `.gitignore`, `.gitattributes`, `README.md`, `CHANGELOG.md` and `docs/DECISIONS.md`.
+- Added `.gitignore`, `.gitattributes`, `README.md`, `CHANGELOG.md` and `docs/project/DECISIONS.md`.
 - Recorded the setup decisions D18 to D23 (Django 5.2 LTS on Python 3.13, pip with requirements files, Persian written directly in templates, local workflow, Tailwind tooling deferred to phase 2, Jalali date entry).
-- Updated `docs/CLAUDE.md`, `docs/ARCHITECTURE.md` and `docs/PROJECT_STRUCTURE.md` to match: documents now live in `docs/`, phase 1 task list added.
+- Updated `docs/CLAUDE.md`, `docs/project/ARCHITECTURE.md` and `docs/development/PROJECT_STRUCTURE.md` to match: documents now live in `docs/`, phase 1 task list added.
 
 ### 2026-10-20 — Phase 0: project documentation
 

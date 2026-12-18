@@ -1,6 +1,8 @@
-# Agricultural Pharmacy Website — Round 3 Update
+# Client inputs and requirements — Round 3
 
-Based on Rahmatollah's answers to `FOLLOW_UP_QUESTIONS_ROUND_3_FA.md`. Read together with the Round 2 update; where they differ, this document wins. Requirements only; nothing here is implementation.
+Preserved from the Round 3 requirement record, based on Rahmatollah's answers to `FOLLOW_UP_QUESTIONS_ROUND_3_FA.md`. Read together with the Round 2 update; where they differ, the newer Round 3 answer wins. This file records client input only; it is not implementation status.
+
+`ROUND_1.md` preserves the original Round 1 matched questions and answers, restored byte-for-byte from Git history. The Round 2 update and referenced Round 3 follow-up questionnaire were not included in this documentation set; their contents have not been reconstructed here.
 
 His answers were unnumbered (except two), so each was matched to a question by content. Legend: ✅ clear · ⚠️ needs a quick confirmation · ❓ unanswered
 

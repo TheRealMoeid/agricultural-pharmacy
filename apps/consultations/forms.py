@@ -15,13 +15,13 @@ from .models import MESSAGE_MAX_LENGTH, ConsultationRequest
 Kind = ConsultationRequest.Kind
 
 CONTROL = (
-    "block min-h-12 w-full rounded-lg border border-stone-200 bg-white px-4 py-2 "
+    "block min-h-12 w-full rounded-lg squircle border border-stone-200 bg-white px-4 py-2 "
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-800"
 )
 
 
 class TelInput(forms.TextInput):
-    """type="tel": phones show the number keypad. (Django writes `type` itself, so it cannot go in attrs.)"""
+    """type=tel: phones show the number keypad. (Django writes `type` itself.)"""
 
     input_type = "tel"
 
@@ -35,14 +35,15 @@ class ConsultationForm(forms.ModelForm):
         labels = {
             "name": "نام و نام خانوادگی",
             "phone": "شماره موبایل",
-            "crop": "محصول یا گیاه مورد نظر",
+            "crop": "گیاه مورد نظر",
             "message": "پرسش شما",
             "village_or_address": "روستا یا نشانی مزرعه",
         }
 
-    def __init__(self, *args, kind: str, **kwargs):
+    def __init__(self, *args, kind: str, product=None, **kwargs):
         super().__init__(*args, **kwargs)
-        self.instance.kind = kind  # model.clean() needs it to know what is required
+        self.instance.kind = kind
+        self.instance.product = product if kind == Kind.QUESTION else None
         self.fields["crop"].queryset = Crop.objects.all()
         self.fields["crop"].empty_label = "انتخاب کنید"
 

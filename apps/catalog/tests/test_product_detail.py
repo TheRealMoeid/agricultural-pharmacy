@@ -5,6 +5,7 @@ kaf) and the half space are written as escapes.
 """
 import datetime
 import re
+from pathlib import Path
 import pytest
 from urllib.parse import quote, unquote, unquote
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -124,10 +125,20 @@ def test_the_call_to_ask_the_price_button_is_prominent_and_everywhere_else_too(c
     tel = call_href(url(product.slug))
     html = html_of(client, product.slug).content.decode()
     assert html.count(tel) == 3  # header, call bar, the page's own button
-    cta = re.search(r'<a href="/click/call/[^"]*" class="([^"]*)">\s*\u062a\u0645\u0627\u0633 \u0628\u0631\u0627\u06cc \u0627\u0633\u062a\u0639\u0644\u0627\u0645 \u0642\u06cc\u0645\u062a', html)
+    cta = re.search(r'<a href="/click/call/[^"]*" class="([^"]*)"[^>]*>\s*\u062a\u0645\u0627\u0633 \u0628\u0631\u0627\u06cc \u0627\u0633\u062a\u0639\u0644\u0627\u0645 \u0642\u06cc\u0645\u062a', html)
     assert cta, "no call-to-ask-the-price button found"
     classes = cta.group(1).split()
     assert "text-lg" in classes and "min-h-14" in classes  # same weight as the call bar button
+    assert 'data-product-call="true"' in cta.group(0)
+
+
+def test_the_product_page_loads_its_progressive_call_bar_script(client, product_fields):
+    product = make(product_fields)
+    html = html_of(client, product.slug).content.decode()
+    assert '<script src="/static/js/product-call-bar.js" defer></script>' in html
+    assert 'id="call-bar"' in html  # the fixed bar remains available without JavaScript
+    bar = re.search(r'<div id="call-bar"[^>]*>', html).group(0)
+    assert "hidden" not in re.search(r'class="([^"]*)"', bar).group(1).split()
 
 
 def test_usage_dosage_and_timing_are_shown_when_present(client, product_fields):
@@ -153,6 +164,9 @@ def test_the_photo_is_shown_full_size_not_the_thumbnail(client, product_fields):
     img = re.search(r"<img [^>]*>", html).group(0)
     assert f'src="{product.photo.url}"' in img
     assert product.photo.thumb_url not in img
+    assert f'alt="{product.trade_name} - تصویر محصول"' in img
+    # Mobile reading order: identity, then image, then availability and actions.
+    assert html.index("<h1") < html.index(img) < html.index('data-badge="available"')
 
 
 def test_a_product_without_a_photo_gets_the_placeholder(client, product_fields):
@@ -160,6 +174,7 @@ def test_a_product_without_a_photo_gets_the_placeholder(client, product_fields):
     html = html_of(client, product.slug).content.decode()
     assert "<img" not in html
     assert "<svg" in html
+    assert html.index("<h1") < html.index("<svg") < html.index('data-badge="available"')
 
 
 def test_crops_and_pests_are_listed_when_set(client, product_fields, crop, pest):
@@ -261,3 +276,54 @@ def test_the_page_costs_a_fixed_number_of_queries(client, product_fields, crop, 
     with CaptureQueriesContext(connection) as queries:
         client.get(url(product.slug))
     assert len(queries) == 6
+
+
+
+
+def test_a_computed_expiry_date_is_right_aligned_without_an_explanatory_note(client, product_fields):
+    product = make(
+        product_fields,
+        production_date=datetime.date(2024, 3, 20),
+        shelf_life_months=24,
+    )
+    html = html_of(client, product.slug).content.decode()
+
+    assert "محاسبه‌شده از تاریخ تولید" not in html
+    assert re.search(
+        r'<dt class="font-bold">تاریخ انقضا</dt><dd dir="ltr" class="text-end">[^<]+</dd>',
+        html,
+    )
+
+
+def test_the_last_odd_optional_detail_card_spans_the_desktop_grid_row():
+    css = (Path(__file__).resolve().parents[3] / "static" / "css" / "input.css").read_text(encoding="utf-8")
+    assert ".product-detail-details > :last-child:nth-child(odd)" in css
+    assert "grid-column: 1 / -1;" in css
+
+# --- desktop overview layout ----------------------------------------------------------------------
+
+
+def test_desktop_product_summary_places_specifications_under_the_actions(client, product_fields):
+    product = make(
+        product_fields,
+        dosage="۲ لیتر در هکتار",
+        usage="برای گندم",
+        composition="آمینواسید ۸۰٪",
+    )
+    html = html_of(client, product.slug).content.decode()
+
+    # The source order remains the intended mobile reading order. Desktop CSS
+    # repositions the specifications card into the right-hand summary column.
+    identity = html.index('class="product-detail-identity')
+    image = html.index('class="product-detail-image')
+    actions = html.index('class="product-detail-actions')
+    details = html.index('class="product-detail-details')
+    specifications = html.index('class="product-detail-specifications')
+    assert identity < image < actions < details < specifications
+
+    css = (Path(__file__).resolve().parents[3] / "static" / "css" / "input.css").read_text(encoding="utf-8")
+    assert 'grid-template-areas:' in css
+    assert '"identity image"' in css
+    assert '"actions image"' in css
+    assert '"specifications image"' in css
+    assert '.product-detail-identity {\n  text-align: start;' in css

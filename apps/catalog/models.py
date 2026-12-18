@@ -17,9 +17,13 @@ import calendar
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.db.models.signals import post_delete
+from django.db import transaction
+from django.dispatch import receiver
 from django.utils.text import slugify
 
 from apps.core.fields import WebPImageField
+from apps.core.images import thumb_name, validate_image_upload
 from apps.core.text import normalize_for_search, normalize_letters, normalize_text
 
 
@@ -176,30 +180,29 @@ def add_months(date, months: int):
     return date.replace(year=year, month=month, day=day)
 
 
+def _partial_text(year, month) -> str:
+    """Return a year/month string, a year-only string, or an empty string."""
+    if year is None:
+        return ""
+    return f"{year}/{month:02d}" if month is not None else str(year)
+
+
 class Product(models.Model):
     """A single product in the catalog.
 
     No price and no quantity (D7, confirmed requirements): Habibollah only
     flips `is_available`. Production and expiry dates are optional and, if
     both are empty, no date line is shown anywhere (D7) rather than hiding
-    the product. Dates are entered and stored as Gregorian in this task;
-    Jalali entry in the admin is task 8 (D23).
+    the product.
 
     Manufacturer and country of origin are required plain-text fields, one
     per product (D6). The importer is optional since D52: a product made in
     Iran has none.
 
-    Expiry can be known in four ways, shown in this order of preference: a full
-    date (`expiry_date`, which no longer needs a production date, D52), a date
-    worked out from the production date and `shelf_life_months`, a bare year as
-    printed on the pack (`expiry_year`), or only the shelf life ("two years
-    after production"). A date is never made up from a year.
-
-    Whether products get a stored search key, the way the reference lists
-    do, is decided in phase 2 together with `catalog/search.py` and the
-    product list view, not here: a single key does not fit a search that has
-    to match several fields and two related lists at once, and building that
-    logic without the views next to it would be building ahead of use.
+    Product images live in the related ProductImage collection. The `photo`
+    property below remains as a small Python compatibility adapter for older
+    scripts that passed `photo=` to Product; it is not a database field or an
+    admin field. New code should create ProductImage rows directly.
     """
 
     trade_name = models.CharField("نام تجاری", max_length=200)
@@ -237,18 +240,6 @@ class Product(models.Model):
     )
     timing = models.CharField("زمان مصرف", max_length=200, blank=True)
 
-    photo = WebPImageField(
-        "عکس",
-        upload_to=product_photo_path,
-        blank=True,
-        max_side=800,
-        quality=80,
-        max_bytes=50_000,
-        thumb_side=320,
-        thumb_max_bytes=12_000,
-        help_text="تصویر jpg، png یا webp تا ۱۰ مگابایت. حجم آن خودکار کم و به webp تبدیل می‌شود و یک نسخه کوچک برای فهرست‌ها ساخته می‌شود.",
-    )
-
     manufacturer = models.CharField("شرکت تولیدکننده", max_length=150)
     importer = models.CharField(
         "شرکت واردکننده",
@@ -262,13 +253,27 @@ class Product(models.Model):
         "تاریخ تولید",
         null=True,
         blank=True,
-        help_text="به تقویم شمسی، مثلاً ۱۴۰۴/۰۱/۰۱. اگر خالی بماند، تاریخی روی صفحه محصول نمایش داده نمی‌شود.",
+        help_text="\u062a\u0627\u0631\u06cc\u062e \u06a9\u0627\u0645\u0644 \u0628\u0647 \u062a\u0642\u0648\u06cc\u0645 \u0634\u0645\u0633\u06cc\u061b \u0627\u06af\u0631 \u0631\u0648\u06cc \u0628\u0633\u062a\u0647 \u0641\u0642\u0637 \u0633\u0627\u0644 \u06cc\u0627 \u0633\u0627\u0644 \u0648 \u0645\u0627\u0647 \u0645\u06cc\u0644\u0627\u062f\u06cc \u062f\u0631\u062c \u0634\u062f\u0647\u060c \u0627\u06cc\u0646 \u0641\u06cc\u0644\u062f \u0631\u0627 \u062e\u0627\u0644\u06cc \u0628\u06af\u0630\u0627\u0631\u06cc\u062f \u0648 \u0641\u06cc\u0644\u062f\u0647\u0627\u06cc \u0633\u0627\u0644 \u0648 \u0645\u0627\u0647 \u0631\u0627 \u062a\u06a9\u0645\u06cc\u0644 \u06a9\u0646\u06cc\u062f.",
+    )
+    production_year = models.PositiveSmallIntegerField(
+        "\u0633\u0627\u0644 \u062a\u0648\u0644\u06cc\u062f (\u0645\u06cc\u0644\u0627\u062f\u06cc)",
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(2000), MaxValueValidator(2100)],
+        help_text="\u0633\u0627\u0644 \u0645\u06cc\u0644\u0627\u062f\u06cc \u062a\u0648\u0644\u06cc\u062f\u060c \u0645\u062b\u0644\u0627\u064b 2026. \u0641\u0642\u0637 \u0648\u0642\u062a\u06cc \u062a\u0627\u0631\u06cc\u062e \u06a9\u0627\u0645\u0644 \u062a\u0648\u0644\u06cc\u062f \u0631\u0627 \u0646\u062f\u0627\u0631\u06cc\u062f.",
+    )
+    production_month = models.PositiveSmallIntegerField(
+        "\u0645\u0627\u0647 \u062a\u0648\u0644\u06cc\u062f (\u0645\u06cc\u0644\u0627\u062f\u06cc)",
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(1), MaxValueValidator(12)],
+        help_text="\u0627\u062e\u062a\u06cc\u0627\u0631\u06cc\u061b \u0634\u0645\u0627\u0631\u0647 \u0645\u0627\u0647 \u0645\u06cc\u0644\u0627\u062f\u06cc \u0627\u0632 1 \u062a\u0627 12. \u0645\u0627\u0647 \u0628\u062f\u0648\u0646 \u0633\u0627\u0644 \u0645\u0639\u0646\u06cc \u0646\u062f\u0627\u0631\u062f.",
     )
     expiry_date = models.DateField(
         "تاریخ انقضا",
         null=True,
         blank=True,
-        help_text="به تقویم شمسی، مثلاً ۱۴۰۴/۰۱/۰۱. اگر خالی بماند، تاریخی روی صفحه محصول نمایش داده نمی‌شود.",
+        help_text="\u062a\u0627\u0631\u06cc\u062e \u06a9\u0627\u0645\u0644 \u0628\u0647 \u062a\u0642\u0648\u06cc\u0645 \u0634\u0645\u0633\u06cc\u061b \u0627\u06af\u0631 \u0631\u0648\u06cc \u0628\u0633\u062a\u0647 \u0641\u0642\u0637 \u0633\u0627\u0644 \u06cc\u0627 \u0633\u0627\u0644 \u0648 \u0645\u0627\u0647 \u0645\u06cc\u0644\u0627\u062f\u06cc \u062f\u0631\u062c \u0634\u062f\u0647\u060c \u0627\u06cc\u0646 \u0641\u06cc\u0644\u062f \u0631\u0627 \u062e\u0627\u0644\u06cc \u0628\u06af\u0630\u0627\u0631\u06cc\u062f \u0648 \u0641\u06cc\u0644\u062f\u0647\u0627\u06cc \u0633\u0627\u0644 \u0648 \u0645\u0627\u0647 \u0631\u0627 \u062a\u06a9\u0645\u06cc\u0644 \u06a9\u0646\u06cc\u062f.",
     )
 
     expiry_year = models.PositiveSmallIntegerField(
@@ -277,6 +282,13 @@ class Product(models.Model):
         blank=True,
         validators=[MinValueValidator(2000), MaxValueValidator(2100)],
         help_text="فقط وقتی روی بسته فقط سال نوشته شده، مثلاً 2028. سال میلادی بنویسید، نه شمسی. اگر تاریخ انقضای کامل را وارد کنید، این لازم نیست.",
+    )
+    expiry_month = models.PositiveSmallIntegerField(
+        "\u0645\u0627\u0647 \u0627\u0646\u0642\u0636\u0627 (\u0645\u06cc\u0644\u0627\u062f\u06cc)",
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(1), MaxValueValidator(12)],
+        help_text="\u0627\u062e\u062a\u06cc\u0627\u0631\u06cc\u061b \u0634\u0645\u0627\u0631\u0647 \u0645\u0627\u0647 \u0645\u06cc\u0644\u0627\u062f\u06cc \u0627\u0632 1 \u062a\u0627 12. \u0645\u0627\u0647 \u0628\u062f\u0648\u0646 \u0633\u0627\u0644 \u0645\u0639\u0646\u06cc \u0646\u062f\u0627\u0631\u062f.",
     )
     shelf_life_months = models.PositiveSmallIntegerField(
         "مدت اعتبار پس از تولید (ماه)",
@@ -327,14 +339,72 @@ class Product(models.Model):
             slug = f"{base}-{number}"
         return slug
 
+    def _earliest_production(self):
+        """Earliest possible production year/month from the available data."""
+        if self.production_date:
+            return (self.production_date.year, self.production_date.month)
+        if self.production_year is not None:
+            month = self.production_month if self.production_month is not None else 1
+            return (self.production_year, month)
+        return None
+
+    def _latest_expiry(self):
+        """Latest possible expiry year/month from the available data."""
+        if self.expiry_date:
+            return (self.expiry_date.year, self.expiry_date.month)
+        if self.expiry_year is not None:
+            month = self.expiry_month if self.expiry_month is not None else 12
+            return (self.expiry_year, month)
+        return None
+
     def clean(self):
         super().clean()
         self._normalize()
         errors = {}
         if self.production_date and self.expiry_date and self.expiry_date <= self.production_date:
-            errors["expiry_date"] = "تاریخ انقضا باید بعد از تاریخ تولید باشد."
-        if self.expiry_date and self.expiry_year and self.expiry_date.year != self.expiry_year:
-            errors["expiry_year"] = "سال انقضا با تاریخ انقضا نمی‌خواند. فقط یکی از این دو را وارد کنید، یا سال را درست کنید."
+            errors["expiry_date"] = "\u062a\u0627\u0631\u06cc\u062e \u0627\u0646\u0642\u0636\u0627 \u0628\u0627\u06cc\u062f \u0628\u0639\u062f \u0627\u0632 \u062a\u0627\u0631\u06cc\u062e \u062a\u0648\u0644\u06cc\u062f \u0628\u0627\u0634\u062f."
+
+        for prefix, label in (
+            ("production", "\u062a\u0648\u0644\u06cc\u062f"),
+            ("expiry", "\u0627\u0646\u0642\u0636\u0627"),
+        ):
+            date = getattr(self, f"{prefix}_date")
+            year = getattr(self, f"{prefix}_year")
+            month = getattr(self, f"{prefix}_month")
+
+            if month is not None and year is None:
+                errors[f"{prefix}_month"] = (
+                    f"\u0645\u0627\u0647 \u0628\u062f\u0648\u0646 \u0633\u0627\u0644 \u0645\u0639\u0646\u06cc \u0646\u062f\u0627\u0631\u062f. "
+                    f"\u0633\u0627\u0644 {label} \u0631\u0627 \u0647\u0645 \u0648\u0627\u0631\u062f \u06a9\u0646\u06cc\u062f."
+                )
+            elif date and year is not None and date.year != year:
+                errors[f"{prefix}_year"] = (
+                    f"\u0633\u0627\u0644 {label} \u0628\u0627 \u062a\u0627\u0631\u06cc\u062e {label} "
+                    f"\u0645\u0637\u0627\u0628\u0642\u062a \u0646\u062f\u0627\u0631\u062f."
+                )
+            elif date and month is not None and date.month != month:
+                errors[f"{prefix}_month"] = (
+                    f"\u0645\u0627\u0647 {label} \u0628\u0627 \u062a\u0627\u0631\u06cc\u062e {label} "
+                    f"\u0645\u0637\u0627\u0628\u0642\u062a \u0646\u062f\u0627\u0631\u062f."
+                )
+
+        earliest = self._earliest_production()
+        latest = self._latest_expiry()
+        if earliest and latest and latest < earliest:
+            key = "expiry_date" if self.expiry_date else "expiry_year"
+            errors.setdefault(
+                key,
+                "\u0627\u0646\u0642\u0636\u0627 \u0646\u0645\u06cc\u200c\u062a\u0648\u0627\u0646\u062f \u067e\u06cc\u0634 \u0627\u0632 \u062a\u0648\u0644\u06cc\u062f \u0628\u0627\u0634\u062f.",
+            )
+
+        # Backwards compatibility only: older local scripts may still pass a
+        # `photo=` upload to Product. Validate it with the same image pipeline.
+        pending_photo = getattr(self, "_pending_photo_upload", None)
+        if pending_photo is not None:
+            try:
+                validate_image_upload(pending_photo)
+            except ValidationError as exc:
+                errors["photo"] = exc.messages
         if errors:
             raise ValidationError(errors)
 
@@ -342,13 +412,58 @@ class Product(models.Model):
         self._normalize()
         if not self.slug:
             self.slug = self._unique_slug()
+        pending_photo = getattr(self, "_pending_photo_upload", None)
         super().save(*args, **kwargs)
+        if pending_photo is not None:
+            primary = self.primary_image
+            if primary is None:
+                ProductImage.objects.create(product=self, image=pending_photo, order=0)
+            else:
+                primary.image = pending_photo
+                primary.save(update_fields=["image"])
+            self._pending_photo_upload = None
+
+    @property
+    def primary_image(self):
+        """The first image in the configured gallery order, or None."""
+        images = self.images.all()
+        return images[0] if images else None
+
+    @property
+    def photo(self):
+        """Compatibility alias for the primary image's ImageFieldFile.
+
+        This is deliberately not a model field: it cannot be used in ORM
+        lookups. New code should use `primary_image` or `images`.
+        """
+        primary = self.primary_image
+        return primary.image if primary else None
+
+    @photo.setter
+    def photo(self, value):
+        self._pending_photo_upload = value
 
     @property
     def has_dates(self) -> bool:
         return bool(
-            self.production_date or self.expiry_date or self.expiry_year or self.shelf_life_months
+            self.production_date
+            or self.production_year
+            or self.production_month
+            or self.expiry_date
+            or self.expiry_year
+            or self.expiry_month
+            or self.shelf_life_months
         )
+
+    @property
+    def production_partial_text(self) -> str:
+        """Year or year/month printed on the product package."""
+        return _partial_text(self.production_year, self.production_month)
+
+    @property
+    def expiry_partial_text(self) -> str:
+        """Expiry year or year/month printed on the product package."""
+        return _partial_text(self.expiry_year, self.expiry_month)
 
     @property
     def computed_expiry_date(self):
@@ -366,3 +481,88 @@ class Product(models.Model):
         if months % 12 == 0:
             return f"{months // 12} سال"
         return f"{months} ماه"
+
+
+class ProductImage(models.Model):
+    """One processed photograph in a product's ordered gallery."""
+
+    MAX_IMAGES_PER_PRODUCT = 6
+
+    product = models.ForeignKey(
+        Product,
+        verbose_name="محصول",
+        on_delete=models.CASCADE,
+        related_name="images",
+    )
+    image = WebPImageField(
+        "تصویر",
+        upload_to=product_photo_path,
+        max_side=800,
+        quality=80,
+        max_bytes=50_000,
+        thumb_side=320,
+        thumb_max_bytes=12_000,
+        help_text="تصویر jpg، png یا webp تا ۱۰ مگابایت. تصویر به WebP کم‌حجم تبدیل می‌شود.",
+    )
+    order = models.PositiveSmallIntegerField(
+        "ترتیب نمایش",
+        default=0,
+        help_text="عدد کمتر زودتر نمایش داده می‌شود؛ تصویر با کمترین عدد، تصویر اصلی است.",
+    )
+
+    class Meta:
+        ordering = ["order", "pk"]
+        verbose_name = "تصویر محصول"
+        verbose_name_plural = "تصاویر محصول"
+
+    def __str__(self):
+        return f"{self.product.trade_name} — {self.order + 1}"
+
+    def save(self, *args, **kwargs):
+        old_name = None
+        with transaction.atomic():
+            if self.pk:
+                old_name = type(self)._default_manager.filter(pk=self.pk).values_list("image", flat=True).first()
+            elif self.product_id:
+                # Lock the parent while checking the per-product count, so two
+                # concurrent uploads cannot both take the sixth slot.
+                Product.objects.select_for_update().only("pk").get(pk=self.product_id)
+                existing = type(self)._default_manager.filter(product_id=self.product_id).count()
+                if existing >= self.MAX_IMAGES_PER_PRODUCT:
+                    raise ValidationError(
+                        f"هر محصول حداکثر می‌تواند {self.MAX_IMAGES_PER_PRODUCT} تصویر داشته باشد."
+                    )
+
+            super().save(*args, **kwargs)
+
+        # Replacing an image creates a new random WebP file. Delete the old
+        # main/thumbnail pair only after the database change has committed.
+        update_fields = kwargs.get("update_fields")
+        image_was_saved = update_fields is None or "image" in update_fields
+        if old_name and image_was_saved and old_name != self.image.name:
+            storage = self.image.storage
+
+            def remove_previous_files():
+                if self.image.field.thumb_side:
+                    storage.delete(thumb_name(old_name))
+                storage.delete(old_name)
+
+            transaction.on_commit(remove_previous_files)
+
+
+@receiver(post_delete, sender=ProductImage)
+def delete_product_image_files(sender, instance, **kwargs):
+    """Remove a gallery image and its thumbnail after the row is committed deleted."""
+    if not instance.image:
+        return
+
+    storage = instance.image.storage
+    image_name = instance.image.name
+    thumbnail_name = instance.image.thumb_name if instance.image.field.thumb_side else None
+
+    def remove_files():
+        if thumbnail_name:
+            storage.delete(thumbnail_name)
+        storage.delete(image_name)
+
+    transaction.on_commit(remove_files)

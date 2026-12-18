@@ -1,11 +1,12 @@
 """What the real product notes needed from the model and the page (D52)."""
 import datetime
+import re
 
 import pytest
 from django.core.exceptions import ValidationError
 
 from apps.catalog.models import Product, add_months
-from apps.core.templatetags.persian import ltr_numbers
+from apps.core.templatetags.persian import jalali_date, ltr_numbers
 
 pytestmark = pytest.mark.django_db
 
@@ -77,10 +78,25 @@ def test_the_page_shows_a_bare_expiry_year(client, product_fields):
     assert EXPIRY_DATE not in html
 
 
-def test_the_page_works_out_the_expiry_date(client, product_fields):
-    html = page(client, product_fields, production_date=datetime.date(2024, 3, 20), shelf_life_months=24)
+def test_the_page_works_out_the_expiry_date_without_an_explanatory_note(client, product_fields):
+    product = Product.objects.create(
+        **product_fields,
+        production_date=datetime.date(2024, 3, 20),
+        shelf_life_months=24,
+    )
+    html = client.get(f"/products/{product.slug}/").content.decode()
+    expected_date = jalali_date(product.computed_expiry_date)
+
     assert EXPIRY_DATE in html
-    assert "محاسبه‌شده از تاریخ تولید" in html
+    assert expected_date in html
+    assert "محاسبه‌شده از تاریخ تولید" not in html
+
+    # The calculated date uses the same left-to-right, right-aligned value
+    # treatment as the other date rows.
+    row = re.search(rf'<dt[^>]*>{re.escape(EXPIRY_DATE)}</dt>\s*(<dd\b.*?</dd>)', html, re.S)
+    assert row
+    assert "text-end" in row.group(1)
+    assert 'dir="ltr"' in row.group(1)
 
 
 def test_the_page_shows_the_shelf_life_without_a_production_date(client, product_fields):

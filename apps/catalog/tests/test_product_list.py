@@ -137,13 +137,13 @@ def test_the_badge_is_text_not_only_colour(client, product_fields):
     assert AVAILABLE in html and UNAVAILABLE in html
 
 
-def test_the_card_uses_the_thumbnail_not_the_main_photo(client, product_fields):
+def test_the_card_uses_the_primary_thumbnail_not_the_main_photo(client, product_fields):
     photo = SimpleUploadedFile("p.jpg", make_image_bytes(fmt="JPEG", size=(1200, 900)))
     product = make(product_fields, photo=photo)
     html = html_of(client)
     img = re.search(r"<img [^>]*>", html).group(0)
-    assert f'src="{product.photo.thumb_url}"' in img
-    assert product.photo.url not in html.replace(product.photo.thumb_url, "")
+    assert f'src="{product.primary_image.image.thumb_url}"' in img
+    assert product.primary_image.image.url not in html.replace(product.primary_image.image.thumb_url, "")
 
 
 def test_images_are_lazy_and_have_a_size_so_the_page_does_not_jump(client, product_fields):
@@ -363,5 +363,5 @@ def test_the_number_of_queries_does_not_depend_on_the_number_of_products(client,
 def test_a_page_costs_a_handful_of_queries(client, product_fields):
     make(product_fields)
     client.get(URL)
-    # site settings, types, products, crops, pests
-    assert count_queries(client) <= 6
+    # site settings, types, products, crops, pests and gallery images
+    assert count_queries(client) <= 7
