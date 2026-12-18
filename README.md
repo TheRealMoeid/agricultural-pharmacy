@@ -6,11 +6,11 @@ The site shows the store's products and experts and makes it easy to call or mes
 
 ## Current status
 
-The development/integration branch reviewed for this documentation update is `phase4/08-product-image-gallery`. It contains the phase 4 branding and real-product-data work (tasks 6a and 6b), product-aware expert inquiries (task 7), the product image gallery (task 8), and the partial-date follow-up merged through PR #18. This is a branch-specific status statement; it does **not** mean these changes have been merged into `main`.
+PR #19 was merged into `main` on 2026-12-18. It integrates phase 4 tasks 6a, 6b, the partial-date follow-up, 7 and 8. Decisions D51–D54 are approved and included in that delivery. The merged baseline is commit `f2f6273`.
 
-The catalog test suite on that branch passed: **316 passed**. `python manage.py check` reported no issues, and `python manage.py makemigrations --check --dry-run` reported no model changes requiring a migration. The last recorded local working tree for the branch was clean and up to date with its remote.
+Local verification on the merged baseline: `pytest` — **1,081 passed**; `pytest apps/catalog/tests/test_product_gallery.py -q` — **5 passed**; `python manage.py check` — no issues; `python manage.py makemigrations --check --dry-run` — no changes detected. These are local results; they do not assert that a GitHub Actions workflow ran.
 
-The remaining visual pass (task 6c) depends on receiving real product photographs and the store-map screenshot. Product facts and crop/pest tags also need to be completed from the real product list and package labels.
+Phase 4 task 6c is **not implemented**. It is blocked pending source materials: real product photographs, the final verified product list and package labels, verified crop/pest tags, and the confirmed store location/map choice and screenshot. Keep unknown optional product fields empty; do not invent product facts or substitute placeholder imagery.
 
 ## Notifications
 
@@ -109,4 +109,4 @@ Start with [`docs/INDEX.md`](docs/INDEX.md) for the documentation map. AI coding
 
 ## Stack
 
-Python 3.13+, Django 5.2 LTS, PostgreSQL 17, server-rendered Django templates, Tailwind CSS with RTL support, and Docker Compose for the database and deployment environment.
+Python 3.13+, Django 5.2 LTS, PostgreSQL 17, server-rendered Django templates, Tailwind CSS with RTL support, and Docker Compose for local PostgreSQL development.

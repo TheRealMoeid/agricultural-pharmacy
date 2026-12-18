@@ -2,8 +2,8 @@
 
 **Purpose:** working instructions for AI coding agents contributing to the agricultural pharmacy website. This is the entry point, not an encyclopedia. Use [`INDEX.md`](INDEX.md) to find the authoritative reference for a topic.
 
-Last reviewed: 2026-12-17
-Implementation baseline reviewed: `phase4/08-product-image-gallery` (integration branch; do not assume it has merged into `main`).
+Last reviewed: 2026-12-18
+Implementation baseline reviewed: `main` at `f2f6273`, after PR #19 merged on 2026-12-18.
 
 ## Project in one minute
 
@@ -61,4 +61,4 @@ python manage.py makemigrations --check --dry-run
 python scripts/tailwind.py build
 ```
 
-The `phase4/08-product-image-gallery` baseline recorded on 2026-12-17 passed `pytest apps/catalog/tests -q` (**316 passed**), `manage.py check`, `makemigrations --check --dry-run`, and `git diff --check`. The 316 count is the catalog test subset, not the entire repository suite. See [`planning/ROADMAP.md`](planning/ROADMAP.md).
+The merged `main` baseline was locally verified on 2026-12-18: `pytest` (**1,081 passed**), `pytest apps/catalog/tests/test_product_gallery.py -q` (**5 passed**), `manage.py check` (no issues), and `makemigrations --check --dry-run` (no changes detected). These results are local and do not imply a GitHub Actions run. See [`planning/ROADMAP.md`](planning/ROADMAP.md).

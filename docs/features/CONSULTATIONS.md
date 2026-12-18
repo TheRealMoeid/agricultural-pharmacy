@@ -1,7 +1,7 @@
 # Consultation requests and notifications
 
-Last reviewed: 2026-12-17
-Implementation baseline: `phase4/08-product-image-gallery` (integration branch; merge into `main` is not confirmed).
+Last reviewed: 2026-12-18
+Implementation baseline: `main` at `f2f6273`, after PR #19 merged on 2026-12-18.
 
 This is the authoritative feature reference for general expert questions, product-aware expert questions, farm-visit requests, the staff inbox and Telegram notifications. Product-page presentation is described in [`CATALOG.md`](CATALOG.md); system-wide boundaries are in [`../project/ARCHITECTURE.md`](../project/ARCHITECTURE.md).
 
