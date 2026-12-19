@@ -1,7 +1,8 @@
 # Project structure
 
 Last reviewed: 2026-12-19
-Baseline: `main` at `0fe009c`, after PR #20 merged on 2026-12-19. This map distinguishes files present in the merged application from planned deployment or future work.
+Application baseline: `0fe009c` (PR #20; no application-code changes in PR #21).
+Documentation baseline: `main` at `0905a19` (PR #21).
 
 Use [`../project/ARCHITECTURE.md`](../project/ARCHITECTURE.md) for component responsibilities and [`../INDEX.md`](../INDEX.md) for the documentation hierarchy.
 
