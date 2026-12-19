@@ -1,15 +1,18 @@
 # Project roadmap and delivery status
 
-Last reviewed: 2026-12-18
-Main implementation baseline: `f2f6273` (PR #19 merged on 2026-12-18).
-Documentation baseline: `main` at `a0bc225` (Phase 5 Task 01 merged on 2026-12-18; source commit `b441d10`).
-Scope: merged implementation and local verification on `main`.
+Last reviewed: 2026-12-19
+Main application baseline: `f2f6273` (PR #19 merged on 2026-12-18).
+CI baseline: `main` at `0fe009c` (PR #20 merged on 2026-12-19; Python 3.13/3.14 and PostgreSQL 17 checks passed).
+Previous documentation baseline: `main` at `a0bc225` (Phase 5 Task 01 merged on 2026-12-18; source commit `b441d10`).
+Scope: merged implementation, local verification and GitHub Actions CI on `main`.
 
 ## Current position
 
 Phases 0–3 and phase 4 tasks 1–5b are merged into `main`. Phase 4 tasks 6a, 6b, the partial-date follow-up, 7 and 8 were merged through PR #19 on 2026-12-18. D51–D54 are approved and delivered. Phase 4 task 6c is **not implemented** and remains blocked pending source materials; it is not part of PR #19.
 
-Local verification on the merged baseline: `pytest` — **1,081 passed**; `pytest apps/catalog/tests/test_product_gallery.py -q` — **5 passed**; `python manage.py check` — no issues; `python manage.py makemigrations --check --dry-run` — no changes detected. These are local results and do not assert that GitHub Actions ran.
+Local verification on the PR #19 application baseline: `pytest` — **1,081 passed**; `pytest apps/catalog/tests/test_product_gallery.py -q` — **5 passed**; `python manage.py check` — no issues; `python manage.py makemigrations --check --dry-run` — no changes detected. These results were run locally on 2026-12-18.
+
+GitHub Actions verification for PR #20 and merge commit `0fe009c`: Python 3.13 / PostgreSQL 17 and Python 3.14 / PostgreSQL 17 both passed. The post-merge run also passed the Python and JavaScript/TypeScript analysis jobs; CodeQL and both analysis jobs passed on the PR. See the [CI workflow](../../.github/workflows/ci.yml) and [PR #20](https://github.com/TheRealMoeid/agricultural-pharmacy/pull/20).
 
 ## Phase summary
 
@@ -20,7 +23,7 @@ Local verification on the merged baseline: `pytest` — **1,081 passed**; `pytes
 | 2 | Tailwind/base template, search, product list and product detail | Merged into `main` |
 | 3 | Consultation forms/notifications, experts and contact/location pages | Merged into `main` |
 | 4 | Public pages, staff stock page, brand and product experience | In progress; task 6c remains blocked and unimplemented |
-| 5 | Test/performance pass and staging trial with Habibollah | In progress; Task 01 complete; see Phase 5 tasks |
+| 5 | Test/performance pass and staging trial with Habibollah | In progress; Tasks 01–02 complete; see Phase 5 tasks |
 | 6 | Deployment, backups and handover | Not started; hosting/domain decision D4 is parked |
 
 ## Phase 1 — completed
@@ -86,7 +89,7 @@ Tasks 6a, 6b, the partial-date follow-up, 7 and 8 are present in `main` through 
 
 ## Database and verification checkpoints
 
-Catalog migrations on the merged `main` baseline:
+Catalog migrations on the merged `main` application baseline:
 
 - `0005_real_product_data` — task 6b real-product fields and constraints.
 - `0006_product_image_gallery` — ordered `ProductImage` relation and transfer of existing `Product.photo` references.
@@ -101,7 +104,7 @@ python manage.py check                               no issues
 python manage.py makemigrations --check --dry-run    no changes detected
 ```
 
-These results were run locally against the merged baseline. They do not establish that a GitHub Actions workflow ran.
+These are local results run against the PR #19 application baseline. They are distinct from the GitHub Actions results above.
 
 ## Outstanding information and work
 
@@ -135,22 +138,21 @@ Do not invent missing facts, tags, photos or a map pin; retain empty optional fi
 | Task | Scope | Status |
 |---|---|---|
 | 01 | Synchronize documentation with the merged `main` baseline | Complete; merged into `main` as `b441d10` (merge commit `a0bc225`) |
-| 02 | Add GitHub Actions CI using PostgreSQL 17 | Workflow added on `phase5/02-postgres-ci`; awaiting a passing GitHub Actions run |
+| 02 | Add GitHub Actions CI using PostgreSQL 17 | Complete; merged in PR #20 as `0fe009c`; Python 3.13 and 3.14 jobs passed |
 | 03 | Browser/functional QA; assess a minimal Playwright setup | Not started |
 | 04 | Measure mobile and low-bandwidth performance, then set evidence-based budgets | Not started |
 | 05 | Review security and production settings, including proxy/rate-limit assumptions | Not started |
 | 06 | Staging acceptance trial with Habibollah | Not started; requires a safe staging environment |
 
-Phase 5 does not include production deployment, backups or handover; those remain Phase 6. Do not treat local test results as CI evidence.
+Phase 5 does not include production deployment, backups or handover; those remain Phase 6. Keep local test results and CI results separately identified.
 
 ## Recommended next steps
 
-1. Validate the PostgreSQL-backed GitHub Actions workflow and confirm both Python matrix jobs pass.
-2. Perform browser/functional QA and assess a minimal Playwright setup.
-3. Measure mobile and low-bandwidth performance, then set evidence-based budgets.
-4. Review security and production settings, including proxy and rate-limit assumptions.
-5. Prepare a safe staging environment and run the acceptance trial with Habibollah.
-6. Keep phase 4 task 6c blocked until the source materials listed above are supplied.
-7. Resolve D4 and plan phase 6 deployment, off-server backups, restore verification and handover.
+1. Perform browser/functional QA and assess a minimal Playwright setup.
+2. Measure mobile and low-bandwidth performance, then set evidence-based budgets.
+3. Review security and production settings, including proxy and rate-limit assumptions.
+4. Prepare a safe staging environment and run the acceptance trial with Habibollah.
+5. Keep phase 4 task 6c blocked until the source materials listed above are supplied.
+6. Resolve D4 and plan phase 6 deployment, off-server backups, restore verification and handover.
 
 For detailed current behavior, use [`../features/CATALOG.md`](../features/CATALOG.md), [`../features/CONSULTATIONS.md`](../features/CONSULTATIONS.md) and [`../project/ARCHITECTURE.md`](../project/ARCHITECTURE.md). Historical deliveries remain in the root [`../../CHANGELOG.md`](../../CHANGELOG.md).

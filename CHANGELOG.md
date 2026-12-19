@@ -4,8 +4,11 @@ What changed in each delivery, newest first. **Unreleased** contains changes not
 
 ## Unreleased
 
+## 2026-12-19 — Phase 5, task 02: PostgreSQL-backed CI
+
 - Added `.github/workflows/ci.yml`: GitHub Actions runs the full test suite on Python 3.13 and 3.14 against PostgreSQL 17 for pull requests and pushes to `main`, plus manual dispatch. The workflow uses read-only repository permissions and pins its actions to full commit SHAs.
-- The first GitHub Actions result is pending; no passing CI run is claimed yet.
+- PR #20 merged into `main` on 2026-12-19 as merge commit `0fe009c`.
+- The post-merge CI run passed both Python/PostgreSQL matrix jobs and both language-analysis jobs. CodeQL and both analysis checks also passed on PR #20.
 
 ## 2026-12-18 — Phase 5, task 01: documentation baseline synchronization
 

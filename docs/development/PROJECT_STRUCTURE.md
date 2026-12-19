@@ -1,7 +1,7 @@
 # Project structure
 
-Last reviewed: 2026-12-18
-Baseline: `main` at `f2f6273`, after PR #19 merged on 2026-12-18. This map distinguishes files present in the merged application from planned deployment or future work.
+Last reviewed: 2026-12-19
+Baseline: `main` at `0fe009c`, after PR #20 merged on 2026-12-19. This map distinguishes files present in the merged application from planned deployment or future work.
 
 Use [`../project/ARCHITECTURE.md`](../project/ARCHITECTURE.md) for component responsibilities and [`../INDEX.md`](../INDEX.md) for the documentation hierarchy.
 
@@ -121,7 +121,7 @@ See [`../features/CONSULTATIONS.md`](../features/CONSULTATIONS.md) for data and 
 ### `apps/pages/`
 
 - `models.py` — `Expert` and `FaqItem`.
-- `admin.py` — expert and FAQ item management.
+- `admin.py` — expert and FAQ item administration.
 - `views.py` / `urls.py` — home, experts and contact/location pages.
 - `tests/` — page rendering, header, navigation and query behavior.
 
@@ -182,7 +182,7 @@ Uploaded product, expert, article and map images live under `media/` and are not
 
 ### Continuous integration
 
-`.github/workflows/ci.yml` runs for pull requests targeting `main`, pushes to `main`, and manual dispatch. It tests Python 3.13 and 3.14 against PostgreSQL 17, installs `requirements/dev.txt`, applies database migrations, runs Django system checks, checks for missing model migrations, and runs the full pytest suite. A workflow file being present does not establish that a run passed; check the GitHub Actions result for the relevant commit.
+`.github/workflows/ci.yml` runs for pull requests targeting `main`, pushes to `main`, and manual dispatch. It tests Python 3.13 and 3.14 against PostgreSQL 17, installs `requirements/dev.txt`, applies database migrations, runs Django system checks, checks for missing model migrations, and runs the full pytest suite. The post-merge run for `main` commit `0fe009c` passed both Python matrix jobs and both language-analysis jobs; CodeQL passed on PR #20. Check the GitHub Actions result for the latest commit when diagnosing current CI status.
 
 ### Planned infrastructure and browser testing
 
@@ -197,7 +197,7 @@ These are scheduled for deployment and staging work; the hosting/domain choice r
 
 ## 9. Tests and verification
 
-Tests primarily live under `apps/<app>/tests/`. Run the repository suite from the root with `pytest`; keep test claims scoped to the commands actually run. The 2026-12-18 main baseline passed 1,081 tests locally; focused product-gallery tests passed 5. See [`../planning/ROADMAP.md`](../planning/ROADMAP.md).
+Tests primarily live under `apps/<app>/tests/`. Run the repository suite from the root with `pytest`; keep test claims scoped to the commands actually run. The PR #19 application baseline passed 1,081 tests locally on 2026-12-18; focused product-gallery tests passed 5. The GitHub Actions workflow added in PR #20 runs the full suite against PostgreSQL 17 on Python 3.13 and 3.14. Both matrix jobs passed on merge commit `0fe009c`. See [`../planning/ROADMAP.md`](../planning/ROADMAP.md).
 
 ## 10. Documentation paths
 

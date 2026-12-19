@@ -1,14 +1,18 @@
 # Agricultural pharmacy website
 
+[![Tests](https://github.com/TheRealMoeid/agricultural-pharmacy/actions/workflows/ci.yml/badge.svg)](https://github.com/TheRealMoeid/agricultural-pharmacy/actions/workflows/ci.yml)
+
 A Persian-language catalog and consultation website for داروخانه گیاه‌پزشکی مهندس غیادی, a plant-protection pharmacy in Gonbad-e Kavus, Golestan.
 
 The site shows the store's products and experts and makes it easy to call or message the store. It has no prices, cart, online payment or customer accounts. Customers order by phone.
 
 ## Current status
 
-PR #19 was merged into `main` on 2026-12-18. It integrates phase 4 tasks 6a, 6b, the partial-date follow-up, 7 and 8. Decisions D51–D54 are approved and included in that delivery. The merged baseline is commit `f2f6273`.
+PR #19 was merged into `main` on 2026-12-18. It integrates phase 4 tasks 6a, 6b, the partial-date follow-up, 7 and 8. Decisions D51–D54 are approved and included in that delivery. The application baseline is commit `f2f6273`.
 
-Local verification on the merged baseline: `pytest` — **1,081 passed**; `pytest apps/catalog/tests/test_product_gallery.py -q` — **5 passed**; `python manage.py check` — no issues; `python manage.py makemigrations --check --dry-run` — no changes detected. These are local results; they do not assert that a GitHub Actions workflow ran.
+PR #20 was merged into `main` on 2026-12-19 at commit `0fe009c`. It adds the PostgreSQL-backed GitHub Actions workflow. The post-merge CI run passed on Python 3.13 and 3.14 against PostgreSQL 17, including migrations, Django checks, missing-migration checks and the full test suite. The PR's CodeQL check and both code-analysis checks also passed.
+
+Local verification on the PR #19 application baseline: `pytest` — **1,081 passed**; `pytest apps/catalog/tests/test_product_gallery.py -q` — **5 passed**; `python manage.py check` — no issues; `python manage.py makemigrations --check --dry-run` — no changes detected. These are local results; CI results are reported separately above.
 
 Phase 4 task 6c is **not implemented**. It is blocked pending source materials: real product photographs, the final verified product list and package labels, verified crop/pest tags, and the confirmed store location/map choice and screenshot. Keep unknown optional product fields empty; do not invent product facts or substitute placeholder imagery.
 
