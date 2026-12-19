@@ -9,6 +9,9 @@ Use [`../project/ARCHITECTURE.md`](../project/ARCHITECTURE.md) for component res
 
 ```text
 agricultural-pharmacy/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
 ├── README.md
 ├── CHANGELOG.md
 ├── SECURITY.md
@@ -48,6 +51,7 @@ The tree is a useful map, not an exhaustive listing of every package initializer
 | Path | Purpose / state |
 |---|---|
 | `README.md` | Project introduction, local setup, run commands, tests and documentation entry point. |
+| `.github/workflows/ci.yml` | GitHub Actions baseline CI: Python 3.13/3.14, PostgreSQL 17, migrations, Django checks and full pytest suite. |
 | `CHANGELOG.md` | Historical delivery notes. Entries under `Unreleased` describe changes not yet included in a merged delivery to `main`. |
 | `SECURITY.md` | Supported-version policy and private vulnerability reporting. |
 | `.gitignore` | Excludes virtual environments, `.env`, uploaded `media/`, caches, local artifacts and generated files that should not be committed. |
@@ -174,7 +178,13 @@ Uploaded product, expert, article and map images live under `media/` and are not
 - `scripts/subset_fonts.py` — generates the committed subsetted font files.
 - Deployment, backup and restore scripts remain planned unless their files are confirmed in the checkout.
 
-## 8. Planned infrastructure and browser testing
+## 8. Continuous integration, planned infrastructure and browser testing
+
+### Continuous integration
+
+`.github/workflows/ci.yml` runs for pull requests targeting `main`, pushes to `main`, and manual dispatch. It tests Python 3.13 and 3.14 against PostgreSQL 17, installs `requirements/dev.txt`, applies database migrations, runs Django system checks, checks for missing model migrations, and runs the full pytest suite. A workflow file being present does not establish that a run passed; check the GitHub Actions result for the relevant commit.
+
+### Planned infrastructure and browser testing
 
 The following items are planned, not part of the current application baseline:
 
