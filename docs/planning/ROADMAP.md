@@ -135,7 +135,7 @@ Do not invent missing facts, tags, photos or a map pin; retain empty optional fi
 | Task | Scope | Status |
 |---|---|---|
 | 01 | Synchronize documentation with the merged `main` baseline | Complete; merged into `main` as `b441d10` (merge commit `a0bc225`) |
-| 02 | Add minimal GitHub Actions CI using PostgreSQL 17 | Not started |
+| 02 | Add GitHub Actions CI using PostgreSQL 17 | Workflow added on `phase5/02-postgres-ci`; awaiting a passing GitHub Actions run |
 | 03 | Browser/functional QA; assess a minimal Playwright setup | Not started |
 | 04 | Measure mobile and low-bandwidth performance, then set evidence-based budgets | Not started |
 | 05 | Review security and production settings, including proxy/rate-limit assumptions | Not started |
@@ -145,7 +145,7 @@ Phase 5 does not include production deployment, backups or handover; those remai
 
 ## Recommended next steps
 
-1. Add minimal GitHub Actions CI using PostgreSQL 17.
+1. Validate the PostgreSQL-backed GitHub Actions workflow and confirm both Python matrix jobs pass.
 2. Perform browser/functional QA and assess a minimal Playwright setup.
 3. Measure mobile and low-bandwidth performance, then set evidence-based budgets.
 4. Review security and production settings, including proxy and rate-limit assumptions.
