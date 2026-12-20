@@ -39,8 +39,7 @@ agricultural-pharmacy/
 ├── scripts/
 │   └── performance_audit.py
 ├── tests/
-│   ├── e2e/                # optional Playwright browser tests
-│   └── app tests include the performance-fixture safety check
+│   └── e2e/                # optional Playwright browser tests
 ├── media/                 # uploaded files; not committed to Git
 └── docs/
     ├── CLAUDE.md
