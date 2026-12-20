@@ -20,7 +20,7 @@ def _login_as_browser_staff(page, base_url):
     page.goto(_site_url(base_url, "/admin/login/?next=/staff/stock/"))
     page.locator("#id_username").fill(STAFF_USERNAME)
     page.locator("#id_password").fill(STAFF_PASSWORD)
-    page.locator("form button[type='submit']").click()
+    page.locator("form input[type='submit'], form button[type='submit']").first.click()
     expect(page).to_have_url(re.compile(r"/staff/stock/$"))
 
 
