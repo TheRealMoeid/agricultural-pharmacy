@@ -63,4 +63,4 @@ python manage.py makemigrations --check --dry-run
 python scripts/tailwind.py build
 ```
 
-The merged `main` baseline was locally verified on 2026-12-18: `pytest` (**1,081 passed**), `pytest apps/catalog/tests/test_product_gallery.py -q` (**5 passed**), `manage.py check` (no issues), and `makemigrations --check --dry-run` (no changes detected). These results are local and do not imply a GitHub Actions run. See [`planning/ROADMAP.md`](planning/ROADMAP.md).
+The PR #19 application baseline was locally verified on 2026-12-18: `pytest` (**1,081 passed**), `pytest apps/catalog/tests/test_product_gallery.py -q` (**5 passed**), `manage.py check` (no issues), and `makemigrations --check --dry-run` (no changes detected). These results are local and do not imply a GitHub Actions run. See [`planning/ROADMAP.md`](planning/ROADMAP.md).
