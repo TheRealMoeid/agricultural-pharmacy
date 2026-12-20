@@ -139,7 +139,7 @@ Do not invent missing facts, tags, photos or a map pin; retain empty optional fi
 |---|---|---|
 | 01 | Synchronize documentation with the merged `main` baseline | Complete; merged into `main` as `b441d10` (merge commit `a0bc225`) |
 | 02 | Add GitHub Actions CI using PostgreSQL 17 | Complete; merged in PR #20 as `0fe009c`; Python 3.13 and 3.14 jobs passed |
-| 03 | Browser/functional QA; assess a minimal Playwright setup | Not started |
+| 03 | Browser/functional QA; add a minimal Playwright setup | Implemented on `phase5/03-browser-qa`; awaiting CI verification and merge |
 | 04 | Measure mobile and low-bandwidth performance, then set evidence-based budgets | Not started |
 | 05 | Review security and production settings, including proxy/rate-limit assumptions | Not started |
 | 06 | Staging acceptance trial with Habibollah | Not started; requires a safe staging environment |
