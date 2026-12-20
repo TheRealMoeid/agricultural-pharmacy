@@ -63,7 +63,7 @@ If port 5432 is already in use, change the host-side port in `compose.yml` to an
 
 ## Running the tests
 
-With the virtual environment active, run `pytest` from the repository root.
+With the virtual environment active, run `pytest` from the repository root. This runs the backend suite. Browser tests are separate and optional; see [`docs/development/BROWSER_TESTING.md`](docs/development/BROWSER_TESTING.md).
 
 The text and phone tests do not need PostgreSQL. Database-backed tests, including site settings, catalog and admin tests, require the PostgreSQL service to be running:
 
