@@ -1,2 +1,2 @@
 -r dev.txt
-pytest-playwright==0.10.0
+pytest-playwright[base-url]==0.10.0

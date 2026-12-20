@@ -64,5 +64,17 @@ jobs:
       - name: Apply database migrations
         run: python manage.py migrate --noinput
 
+      - name: Start Django test server
+        run: |
+          python manage.py runserver 127.0.0.1:8000 --noreload > /tmp/django-e2e.log 2>&1 &
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:8000/ > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/django-e2e.log
+          exit 1
+
       - name: Run browser tests
-        run: python -m pytest tests/e2e --browser ${{ matrix.browser }} --tracing retain-on-failure
+        run: python -m pytest tests/e2e --browser ${{ matrix.browser }} --base-url http://127.0.0.1:8000 --tracing retain-on-failure
