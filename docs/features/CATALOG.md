@@ -1,7 +1,7 @@
 # Catalog and product experience
 
-Last reviewed: 2026-12-18
-Implementation baseline: `main` at `f2f6273`, after PR #19 merged on 2026-12-18.
+Last reviewed: 2026-12-20
+Implementation baseline: `main` at `6c28b04`, after PR #24 merged on 2026-12-20. PR #24 added isolated browser-test fixtures only; catalog behavior is unchanged.
 
 This is the single feature reference for product fields, package-date precision, image processing, the gallery and product-page behavior. Related architectural context is in [`../project/ARCHITECTURE.md`](../project/ARCHITECTURE.md); decision rationale is in [`../project/DECISIONS.md`](../project/DECISIONS.md).
 

@@ -1,8 +1,8 @@
 # Project structure
 
 Last reviewed: 2026-12-20
-Application baseline: `8af4c95` (PR #23; browser-test infrastructure only, with no production behavior changes).
-Documentation baseline: `main` at `8af4c95` (PR #23).
+Application baseline: `6c28b04` (PR #24; browser-test infrastructure only, with no production behavior changes).
+Documentation baseline: `main` at `6c28b04` (PR #24).
 
 Use [`../project/ARCHITECTURE.md`](../project/ARCHITECTURE.md) for component responsibilities and [`../INDEX.md`](../INDEX.md) for the documentation hierarchy.
 
@@ -13,7 +13,8 @@ agricultural-pharmacy/
 ├── .github/
 │   └── workflows/
 │       ├── ci.yml
-│       └── browser-e2e.yml
+│       ├── browser-e2e.yml
+│       └── performance-audit.yml
 ├── README.md
 ├── CHANGELOG.md
 ├── SECURITY.md
@@ -36,8 +37,10 @@ agricultural-pharmacy/
 ├── templates/
 ├── static/
 ├── scripts/
+│   └── performance_audit.py
 ├── tests/
-│   └── e2e/                # optional Playwright browser tests
+│   ├── e2e/                # optional Playwright browser tests
+│   └── app tests include the performance-fixture safety check
 ├── media/                 # uploaded files; not committed to Git
 └── docs/
     ├── CLAUDE.md
@@ -72,7 +75,7 @@ The tree is a useful map, not an exhaustive listing of every package initializer
 
 - `base.txt` — runtime dependencies including Django, django-environ, PostgreSQL driver and Pillow.
 - `dev.txt` — base dependencies plus pytest, pytest-django and font tooling used by development scripts/tests.
-- `e2e.txt` — optional Playwright and pytest-playwright dependencies for the browser suite.
+- `e2e.txt` — optional Playwright and pytest-playwright dependencies for browser and performance audits.
 - `prod.txt` — PLANNED production-only dependencies such as Gunicorn, to be added with deployment work.
 
 ### `config/`
@@ -80,6 +83,7 @@ The tree is a useful map, not an exhaustive listing of every package initializer
 - `settings/base.py` — shared apps, middleware, templates, locale/time zone, static/media configuration and environment-driven settings.
 - `settings/dev.py` — local debug/development defaults.
 - `settings/prod.py` — production security and required environment configuration.
+- `settings/e2e.py` — isolated browser/performance test settings; requires a dedicated PostgreSQL database ending in `_e2e`.
 - `urls.py` — project URL routing, including app routes, click tracking, articles, favicon redirect and DEBUG-only error previews.
 - `wsgi.py` / `asgi.py` — application server entry points.
 
@@ -100,7 +104,8 @@ Shared functionality used across the site:
 - `templatetags/clicks.py` — tracked call/message URL template tag.
 - `management/commands/seed_sample_data.py` — DEBUG-only, clearly marked sample data loader/remover.
 - `management/commands/prepare_browser_e2e.py` — guarded fake fixtures and a test-only staff account for the isolated E2E database.
-- `tests/` — unit and integration coverage for helpers, settings, images, static assets and click tracking.
+- `management/commands/prepare_performance_e2e.py` — extends the isolated dataset to at least 200 synthetic products and creates a small set of generated gallery images for performance measurements.
+- `tests/` — unit and integration coverage for helpers, settings, images, static assets, click tracking and the performance fixture safety guard.
 
 ### `apps/catalog/`
 
@@ -183,19 +188,24 @@ Uploaded product, expert, article and map images live under `media/` and are not
 
 - `scripts/tailwind.py` — installs/checks the pinned standalone Tailwind executable and supports build/watch.
 - `scripts/subset_fonts.py` — generates the committed subsetted font files.
+- `scripts/performance_audit.py` — collects mobile Chromium metrics under repeatable network and CPU emulation; writes JSON and Markdown reports.
 - Deployment, backup and restore scripts remain planned unless their files are confirmed in the checkout.
 
 ## 8. Continuous integration and browser testing
 
 ### Continuous integration
 
-`.github/workflows/ci.yml` runs for pull requests targeting `main`, pushes to `main`, and manual dispatch. It tests Python 3.13 and 3.14 against PostgreSQL 17, installs `requirements/dev.txt`, applies database migrations, runs Django system checks, checks for missing model migrations, and runs the full pytest suite. The post-merge run for `main` commit `8af4c95` passed Python 3.13/3.14 backend CI and the Chromium/Firefox browser matrix. CodeQL and language-analysis checks passed on PR #23. Check GitHub Actions for the latest results when diagnosing current CI status.
+`.github/workflows/ci.yml` runs for pull requests targeting `main`, pushes to `main`, and manual dispatch. It tests Python 3.13 and 3.14 against PostgreSQL 17, installs `requirements/dev.txt`, applies database migrations, runs Django system checks, checks for missing model migrations, and runs the full pytest suite. Post-merge CI for `main` commit `6c28b04` passed both Python backend matrix jobs. CodeQL and language-analysis checks passed on PR #24. Check GitHub Actions for the latest results when diagnosing current CI status.
 
 ### Browser E2E
 
 The optional `tests/e2e/` suite is run explicitly, separate from the backend `pytest` suite. It covers the product gallery, product-aware consultation submission, header scroll/focus behavior, and staff stock updates with and without JavaScript. The browser workflow runs Chromium and Firefox against a disposable PostgreSQL database. `config.settings.e2e` requires a database name ending in `_e2e`, writes generated images to `.e2e-media/`, and disables Telegram credentials. The fixture command is available only under that settings profile.
 
 See [`BROWSER_TESTING.md`](BROWSER_TESTING.md) for local setup and cleanup.
+
+### Performance audit
+
+The optional `.github/workflows/performance-audit.yml` workflow runs `scripts/performance_audit.py` against the dedicated E2E database and at least 200 synthetic products. It uploads the raw JSON and Markdown report. `prepare_performance_e2e` is restricted to the same `config.settings.e2e` safety boundary. See [`PERFORMANCE_AUDIT.md`](PERFORMANCE_AUDIT.md) for methodology and interpretation limits.
 
 ### Planned infrastructure
 

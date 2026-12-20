@@ -1,8 +1,8 @@
 # Project roadmap and delivery status
 
 Last reviewed: 2026-12-20
-Main application baseline: `8af4c95` (PR #23 merged on 2026-12-20; browser-test infrastructure only, no production behavior changes).
-CI baseline: `main` at `8af4c95`; post-merge Python 3.13/3.14 backend CI and Chromium/Firefox browser checks passed.
+Main application baseline: `6c28b04` (PR #24 merged on 2026-12-20; PRs #23–#24 added browser-test infrastructure only, with no production behavior changes).
+CI baseline: `main` at `6c28b04`; post-merge Python 3.13/3.14 backend CI and Chromium/Firefox browser checks passed.
 Previous documentation baseline: `main` at `a0bc225` (Phase 5 Task 01 merged on 2026-12-18; source commit `b441d10`).
 Scope: merged implementation, local verification and GitHub Actions CI on `main`.
 
@@ -23,7 +23,7 @@ GitHub Actions verification for PR #20 and merge commit `0fe009c`: Python 3.13 /
 | 2 | Tailwind/base template, search, product list and product detail | Merged into `main` |
 | 3 | Consultation forms/notifications, experts and contact/location pages | Merged into `main` |
 | 4 | Public pages, staff stock page, brand and product experience | In progress; task 6c remains blocked and unimplemented |
-| 5 | Test/performance pass and staging trial with Habibollah | In progress; Tasks 01–02 complete; Task 03 browser-coverage expansion is in review |
+| 5 | Test/performance pass and staging trial with Habibollah | In progress; Tasks 01–03 complete; Task 04 performance audit in progress |
 | 6 | Deployment, backups and handover | Not started; hosting/domain decision D4 is parked |
 
 ## Phase 1 — completed
@@ -139,8 +139,8 @@ Do not invent missing facts, tags, photos or a map pin; retain empty optional fi
 |---|---|---|
 | 01 | Synchronize documentation with the merged `main` baseline | Complete; merged into `main` as `b441d10` (merge commit `a0bc225`) |
 | 02 | Add GitHub Actions CI using PostgreSQL 17 | Complete; merged in PR #20 as `0fe009c`; Python 3.13 and 3.14 jobs passed |
-| 03 | Browser/functional QA; add and expand the Playwright suite | Initial smoke suite merged in PR #23; expanded gallery, consultation, header and stock coverage is implemented on `phase5/03-browser-coverage`, awaiting CI and merge |
-| 04 | Measure mobile and low-bandwidth performance, then set evidence-based budgets | Not started |
+| 03 | Browser/functional QA; add and expand the Playwright suite | Complete; initial smoke suite in PR #23 and expanded gallery, consultation, header and stock coverage in PR #24; merged as `6c28b04`. Post-merge backend CI, Chromium and Firefox passed |
+| 04 | Measure mobile and low-bandwidth performance, then set evidence-based budgets | In progress on `phase5/04-performance-audit`; isolated 200-product fixture and repeatable Chromium network/CPU-emulated audit added. CI measurements and real-device/staging validation remain outstanding |
 | 05 | Review security and production settings, including proxy/rate-limit assumptions | Not started |
 | 06 | Staging acceptance trial with Habibollah | Not started; requires a safe staging environment |
 
@@ -148,8 +148,8 @@ Phase 5 does not include production deployment, backups or handover; those remai
 
 ## Recommended next steps
 
-1. Complete and merge the Phase 5 Task 03 browser-coverage expansion after Chromium, Firefox and backend CI pass.
-2. Begin Phase 5 Task 04: measure mobile and low-bandwidth performance, then set evidence-based budgets.
+1. Complete Task 04's repeatable synthetic CI measurements, review the results and record only budgets supported by the evidence.
+2. Repeat the key routes on an actual Android phone against a safe staging deployment; CI emulation is not a substitute.
 3. Review security and production settings, including proxy and rate-limit assumptions.
 4. Prepare a safe staging environment and run the acceptance trial with Habibollah.
 5. Keep phase 4 task 6c blocked until the source materials listed above are supplied.

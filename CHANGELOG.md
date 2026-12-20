@@ -4,12 +4,19 @@ What changed in each delivery, newest first. **Unreleased** contains changes not
 
 ## Unreleased
 
-### Phase 5, task 03 follow-up — expanded browser QA (pending merge)
+### Phase 5, task 04 — mobile performance audit (in progress)
+
+- Added an isolated synthetic dataset with at least 200 products and generated image fixtures; it refuses to run outside the dedicated E2E settings/database/media directory.
+- Added a repeatable Playwright audit for five customer-facing routes under two mobile network profiles, 4× CPU throttling and three fresh-context repetitions. It records FCP, LCP, CLS, TTFB, long-task total, request count and transfer sizes as JSON and Markdown artifacts.
+- Measurements are browser-emulated on Django's development server. They are not Lighthouse scores, production metrics or real-device evidence; final user-facing budgets await review of CI measurements and Android/staging validation.
+
+## 2026-12-20 — Phase 5, task 03 follow-up: expanded browser QA (PR #24)
 
 - Added an isolated `config.settings.e2e` profile that requires a dedicated PostgreSQL database ending in `_e2e`, writes generated test images to `.e2e-media/` and disables Telegram notifications.
 - Added a guarded `prepare_browser_e2e` command to seed fake products, a two-image gallery and a test-only staff account.
 - Expanded Playwright coverage for thumbnail/viewer navigation and zoom, product-aware consultation submission, header scroll/focus behavior, and staff stock updates with and without JavaScript.
 - Updated the browser workflow and local browser-testing guide to use the isolated environment.
+- PR #24 merged into `main` as `6c28b04`; post-merge backend CI, Chromium and Firefox jobs passed.
 
 ## 2026-12-20 — Phase 5, task 03: initial Playwright browser smoke suite (PR #23)
 

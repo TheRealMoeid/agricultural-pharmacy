@@ -13,7 +13,8 @@ docs/
 │   └── DECISIONS.md
 ├── development/
 │   ├── PROJECT_STRUCTURE.md
-│   └── BROWSER_TESTING.md
+│   ├── BROWSER_TESTING.md
+│   └── PERFORMANCE_AUDIT.md
 ├── features/
 │   ├── CATALOG.md
 │   └── CONSULTATIONS.md
@@ -39,6 +40,7 @@ Repository-root documents:
 | D-number decisions, rationale and status | [`project/DECISIONS.md`](project/DECISIONS.md) |
 | Physical codebase and file locations | [`development/PROJECT_STRUCTURE.md`](development/PROJECT_STRUCTURE.md) |
 | Browser-test isolation, setup, execution and cleanup | [`development/BROWSER_TESTING.md`](development/BROWSER_TESTING.md) |
+| Mobile performance audit methodology, metrics and evidence | [`development/PERFORMANCE_AUDIT.md`](development/PERFORMANCE_AUDIT.md) |
 | Product fields, dates, image processing, gallery and product-page UX | [`features/CATALOG.md`](features/CATALOG.md) |
 | Consultation forms, product-aware questions and notifications | [`features/CONSULTATIONS.md`](features/CONSULTATIONS.md) |
 | Current phase/task status and next steps | [`planning/ROADMAP.md`](planning/ROADMAP.md) |
@@ -54,6 +56,8 @@ Repository-root documents:
 **Consultation work:** `CLAUDE.md` → `features/CONSULTATIONS.md` → `project/ARCHITECTURE.md` → code and tests.
 
 **Browser testing:** `development/BROWSER_TESTING.md` for the dedicated E2E database, test fixtures, browser installation and local runs.
+
+**Performance auditing:** `development/PERFORMANCE_AUDIT.md` for simulated mobile profiles, audited routes, recorded metrics and real-device validation limits.
 
 **Planning work:** `planning/ROADMAP.md` for current status; `CHANGELOG.md` for history; `requirements/ROUND_1.md` for the original matched Q&A and `requirements/CLIENT_INPUTS.md` for Round 3 client input.
 
