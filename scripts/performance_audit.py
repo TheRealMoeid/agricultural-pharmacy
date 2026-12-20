@@ -79,7 +79,7 @@ def _format_ms(value):
     return "n/a" if value is None else f"{value:.0f}"
 
 
-def _format_kb(value):
+def _format_kib(value):
     return "n/a" if value is None else f"{value / 1024:.1f}"
 
 
@@ -236,7 +236,7 @@ def _markdown_report(metadata, summary):
         "- Cache: disabled; every repetition uses a fresh browser context",
         "- Product dataset: at least 200 synthetic products; 12 generated image-bearing products",
         "",
-        "| Page | Network profile | TTFB ms | FCP ms | LCP ms | CLS | Long-task total ms | Requests | Transfer KB |",
+        "| Page | Network profile | TTFB ms | FCP ms | LCP ms | CLS | Long-task total ms | Requests | Transfer KiB |",
         "|---|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for row in summary:
@@ -248,7 +248,7 @@ def _markdown_report(metadata, summary):
             f"{_format_cls(row['cls_median'])} | "
             f"{_format_ms(row['long_task_total_ms_median'])} | "
             f"{_format_ms(row['request_count_median'])} | "
-            f"{_format_kb(row['transfer_bytes_median'])} |"
+            f"{_format_kib(row['transfer_bytes_median'])} |"
         )
     lines.extend(
         [
@@ -256,7 +256,8 @@ def _markdown_report(metadata, summary):
             "## Interpretation limits",
             "",
             "- These are Chromium measurements with CDP network and CPU emulation, not Lighthouse scores or field data.",
-            "- The server is Django development runserver on a GitHub-hosted Linux runner. TTFB is not production/Nginx TTFB.",
+            "- TTFB includes the configured CDP network latency (150 ms or 400 ms); it is not an estimate of Django application processing time.",
+        "- The server is Django development runserver on a GitHub-hosted Linux runner. TTFB is not production/Nginx TTFB.",
             "- Long-task total is the sum of observed tasks longer than 50 ms during the measured navigation/settling window; it is not Total Blocking Time (TBT).",
             "- Transfer bytes are Resource Timing transfer sizes for this same-origin test run; they are not a compressed production-CDN measurement.",
             "- Use a real Android phone and a deployed staging server before treating these values as user experience or final acceptance budgets.",
@@ -292,14 +293,14 @@ def main():
                         print(
                             f"{profile['name']} {page_name} run {run_number}/{args.runs}: "
                             f"LCP={_format_ms(sample['lcpMs'])} ms, "
-                            f"transfer={_format_kb(sample['transferBytes'])} KB"
+                            f"transfer={_format_kib(sample['transferBytes'])} KiB"
                         )
         finally:
             browser.close()
 
     metadata = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "commit_sha": os.environ.get("GITHUB_SHA"),
+        "commit_sha": os.environ.get("PERFORMANCE_AUDIT_COMMIT_SHA") or os.environ.get("GITHUB_SHA"),
         "browser": "Chromium",
         "viewport": VIEWPORT,
         "cpu_throttle_rate": CPU_THROTTLE_RATE,

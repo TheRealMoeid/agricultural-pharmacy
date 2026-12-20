@@ -140,7 +140,7 @@ Do not invent missing facts, tags, photos or a map pin; retain empty optional fi
 | 01 | Synchronize documentation with the merged `main` baseline | Complete; merged into `main` as `b441d10` (merge commit `a0bc225`) |
 | 02 | Add GitHub Actions CI using PostgreSQL 17 | Complete; merged in PR #20 as `0fe009c`; Python 3.13 and 3.14 jobs passed |
 | 03 | Browser/functional QA; add and expand the Playwright suite | Complete; initial smoke suite in PR #23 and expanded gallery, consultation, header and stock coverage in PR #24; merged as `6c28b04`. Post-merge backend CI, Chromium and Firefox passed |
-| 04 | Measure mobile and low-bandwidth performance, then set evidence-based budgets | In progress on `phase5/04-performance-audit`; isolated 200-product fixture and repeatable Chromium network/CPU-emulated audit added. CI measurements and real-device/staging validation remain outstanding |
+| 04 | Measure mobile and low-bandwidth performance, then set evidence-based budgets | In progress on `phase5/04-performance-audit`; first synthetic CI baseline recorded in `development/PERFORMANCE_AUDIT.md` (run 50669279101). Android/staging validation and final budgets remain outstanding |
 | 05 | Review security and production settings, including proxy/rate-limit assumptions | Not started |
 | 06 | Staging acceptance trial with Habibollah | Not started; requires a safe staging environment |
 
@@ -148,8 +148,8 @@ Phase 5 does not include production deployment, backups or handover; those remai
 
 ## Recommended next steps
 
-1. Complete Task 04's repeatable synthetic CI measurements, review the results and record only budgets supported by the evidence.
-2. Repeat the key routes on an actual Android phone against a safe staging deployment; CI emulation is not a substitute.
+1. Review the first Task 04 synthetic CI baseline and decide whether the product-list/search transfer and consultation CLS warrant targeted follow-up measurements.
+2. Repeat the key routes on an actual Android phone against a safe staging deployment; CI emulation is not a substitute before setting final user-facing budgets.
 3. Review security and production settings, including proxy and rate-limit assumptions.
 4. Prepare a safe staging environment and run the acceptance trial with Habibollah.
 5. Keep phase 4 task 6c blocked until the source materials listed above are supplied.

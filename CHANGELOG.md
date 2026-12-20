@@ -8,7 +8,8 @@ What changed in each delivery, newest first. **Unreleased** contains changes not
 
 - Added an isolated synthetic dataset with at least 200 products and generated image fixtures; it refuses to run outside the dedicated E2E settings/database/media directory.
 - Added a repeatable Playwright audit for five customer-facing routes under two mobile network profiles, 4× CPU throttling and three fresh-context repetitions. It records FCP, LCP, CLS, TTFB, long-task total, request count and transfer sizes as JSON and Markdown artifacts.
-- Measurements are browser-emulated on Django's development server. They are not Lighthouse scores, production metrics or real-device evidence; final user-facing budgets await review of CI measurements and Android/staging validation.
+- First CI baseline completed in run `50669279101`: constrained-profile LCP medians were 2.58 s for the 200-row product list and 2.78 s for search; transfer medians were 345.5 KiB and 326.3 KiB. All 30 navigations had zero failed requests or HTTP errors.
+- Measurements are browser-emulated on Django's development server. They are not Lighthouse scores, production metrics or real-device evidence; final user-facing budgets await Android/staging validation.
 
 ## 2026-12-20 — Phase 5, task 03 follow-up: expanded browser QA (PR #24)
 

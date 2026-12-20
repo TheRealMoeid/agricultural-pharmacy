@@ -2,13 +2,13 @@
 
 Last reviewed: 2026-12-20
 
-This document defines the repeatable performance audit for Phase 5 Task 04. It separates automated browser emulation from measurements on an actual phone and from production-server behavior.
+This document defines the repeatable performance audit for Phase 5 Task 04. It separates automated browser emulation from measurements on an actual phone and from production-server behavior. The first automated CI baseline is recorded below; it is evidence from the synthetic CI environment, not a production or field-performance target.
 
 ## 1. Current asset inventory
 
 Committed file sizes at main commit `6c28b04` (raw bytes; not transfer sizes):
 
-| Asset | Bytes | Approx. KB | Loading scope |
+| Asset | Bytes | Approx. KiB | Loading scope |
 |---|---:|---:|---|
 | `static/css/site.css` | 17,724 | 17.3 | Every public page |
 | Vazirmatn regular | 22,420 | 21.9 | Preloaded by the base template |
@@ -65,7 +65,40 @@ Each page/profile combination runs three times. The report uses the median and p
 
 The workflow writes `performance-report.md` to the Actions job summary and uploads `performance-results.json` plus the Markdown report as a 30-day artifact. CI results should be compared only with runs made using the same workflow, browser family, profiles, fixtures and runner environment.
 
-## 3. Run locally
+## 3. First automated CI baseline
+
+**Run:** [Performance Audit #2](https://github.com/TheRealMoeid/agricultural-pharmacy/actions/runs/50669279101), completed 2026-12-20  
+**PR head:** `c49f372a1d89fee803feb126b8edd6830d2bfaab`  
+**Dataset:** at least 200 synthetic/test products, including 12 generated image-bearing performance fixtures  
+**Coverage:** five routes × two network profiles × three fresh-context runs = 30 navigations  
+**Result:** workflow succeeded; all runs returned HTTP 200, with zero failed requests and zero HTTP errors.
+
+Medians from the raw JSON artifact:
+
+| Page | Profile | FCP ms | LCP ms | CLS | Requests | Transfer KiB |
+|---|---|---:|---:|---:|---:|---:|
+| Home | Mobile fast | 624 | 624 | 0.000 | 6 | 81.2 |
+| Home | Mobile constrained | 1,524 | 1,524 | 0.000 | 6 | 81.2 |
+| Product list (200 rows) | Mobile fast | 900 | 1,120 | 0.010 | 13 | 333.0 |
+| Product list (200 rows) | Mobile constrained | 1,924 | 2,576 | 0.010 | 17 | 345.5 |
+| Product search | Mobile fast | 876 | 1,140 | 0.010 | 14 | 320.0 |
+| Product search | Mobile constrained | 2,052 | 2,780 | 0.010 | 16 | 326.3 |
+| Product detail/gallery | Mobile fast | 764 | 764 | 0.000 | 11 | 117.6 |
+| Product detail/gallery | Mobile constrained | 2,124 | 2,124 | 0.040 | 11 | 117.6 |
+| Consultation form | Mobile fast | 656 | 656 | 0.000 | 6 | 83.5 |
+| Consultation form | Mobile constrained | 1,688 | 1,688 | 0.160 | 6 | 83.5 |
+
+Additional observations:
+
+- No failed requests or HTTP errors were recorded in any of the 30 runs. No task longer than 50 ms was observed during the measured navigation/settling windows.
+- The product-list page rendered all 200 rows. Lazy loading meant only 7–11 product thumbnail images were loaded during the initial navigation/settling window; the transfer totals do not represent scrolling through the full list and fetching every image.
+- Product list and search are the largest initial transfers in this scenario: approximately 333–346 KiB and 320–326 KiB respectively. The product detail/gallery route transferred 117.6 KiB; the home and consultation routes transferred about 81–84 KiB.
+- The constrained consultation run had a median CLS of 0.160, compared with 0.000 in the fast profile. This is a signal to re-check layout stability on a real phone/staging page, not proof of a production issue.
+- TTFB medians were approximately 150 ms in the fast profile and 400 ms in the constrained profile. Those values closely match the CDP latency settings and therefore mostly reflect the emulated network delay; they must not be interpreted as Django server processing time.
+
+The first focus for further investigation is the product-list/search initial transfer and the constrained-profile consultation layout shift. Do not set final page-weight, LCP, CLS or server-response budgets from this synthetic CI run alone.
+
+## 4. Run locally
 
 Create the dedicated E2E database and install the optional Playwright dependencies as described in [BROWSER_TESTING.md](BROWSER_TESTING.md). In the first PowerShell terminal, activate the project virtual environment and configure the isolated settings:
 
@@ -89,11 +122,11 @@ python scripts/performance_audit.py --base-url http://127.0.0.1:8000 --output-di
 
 The output directory contains a machine-readable JSON file with all raw samples and a Markdown summary. The management command refuses to run against ordinary development or production settings. Cleanup follows [BROWSER_TESTING.md](BROWSER_TESTING.md); remove only the dedicated `pharmacy_e2e` database and `.e2e-media/` directory.
 
-## 4. Interpretation and budgets
+## 5. Interpretation and budgets
 
 The CI audit is a controlled comparison tool, not a field measurement:
 
-- Django's development `runserver` runs on a GitHub-hosted Linux runner. Its TTFB includes that server's processing and runner variance; it does not represent Nginx/Gunicorn, production TLS, CDN behavior or an actual mobile network.
+- Django's development `runserver` runs on a GitHub-hosted Linux runner. TTFB also includes the configured 150 ms or 400 ms CDP network latency, so the observed 150/400 ms medians are not server-processing measurements. They do not represent Nginx/Gunicorn, production TLS, CDN behavior or an actual mobile network.
 - CDP throttling approximates network delay and throughput but is not equivalent to a carrier connection, radio state, packet loss, signal strength or a physical Android device.
 - Resource Timing transfer sizes are not a production gzip/Brotli measurement.
 - The audit is not Lighthouse and does not calculate a Lighthouse Performance score, Speed Index or TBT.
@@ -101,4 +134,4 @@ The CI audit is a controlled comparison tool, not a field measurement:
 
 Do not turn a single CI run into a hard LCP or TTFB service-level objective. First review the repeated CI medians, check the top transferred resources, and verify image sizes against real product uploads. Then repeat the key routes on a real Android phone against a safe staging deployment. Record device/browser, date, connection type, approximate downlink/latency, cache state and the tested staging commit.
 
-No general initial-page transfer, LCP or TTFB budget is considered final until the CI results have been reviewed alongside real-device/staging evidence. Existing D31 image targets and the file-size inventory above are the current reference points; do not lower image quality or add caching without measurements.
+No general initial-page transfer, LCP, CLS or server-response budget is considered final until the repeated CI baseline has been reviewed alongside real-device/staging evidence. Existing D31 image targets and the file-size inventory above are the current reference points; do not lower image quality or add caching without measurements.

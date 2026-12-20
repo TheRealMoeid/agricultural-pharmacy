@@ -229,6 +229,7 @@ Tests primarily live under `apps/<app>/tests/`. Run the repository suite from th
 | `docs/project/ARCHITECTURE.md` | System architecture. |
 | `docs/project/DECISIONS.md` | Decision log. |
 | `docs/development/PROJECT_STRUCTURE.md` | This codebase map. |
+| `docs/development/PERFORMANCE_AUDIT.md` | Automated performance audit methodology, first CI baseline and real-device/staging limitations. |
 | `docs/features/CATALOG.md` | Product/catalog feature details. |
 | `docs/features/CONSULTATIONS.md` | Consultation and notification details. |
 | `docs/planning/ROADMAP.md` | Phase/task progress and next steps. |
