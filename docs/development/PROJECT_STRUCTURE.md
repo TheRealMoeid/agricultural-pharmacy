@@ -1,8 +1,8 @@
 # Project structure
 
-Last reviewed: 2026-12-19
-Application baseline: `0fe009c` (PR #20; no application-code changes in PR #21).
-Documentation baseline: `main` at `0905a19` (PR #21).
+Last reviewed: 2026-12-20
+Application baseline: `8af4c95` (PR #23; browser-test infrastructure only, with no production behavior changes).
+Documentation baseline: `main` at `8af4c95` (PR #23).
 
 Use [`../project/ARCHITECTURE.md`](../project/ARCHITECTURE.md) for component responsibilities and [`../INDEX.md`](../INDEX.md) for the documentation hierarchy.
 
@@ -12,7 +12,8 @@ Use [`../project/ARCHITECTURE.md`](../project/ARCHITECTURE.md) for component res
 agricultural-pharmacy/
 ├── .github/
 │   └── workflows/
-│       └── ci.yml
+│       ├── ci.yml
+│       └── browser-e2e.yml
 ├── README.md
 ├── CHANGELOG.md
 ├── SECURITY.md
@@ -24,6 +25,7 @@ agricultural-pharmacy/
 ├── pytest.ini
 ├── requirements/
 ├── config/
+│   └── settings/e2e.py     # isolated browser-test settings
 ├── apps/
 │   ├── core/
 │   ├── catalog/
@@ -34,6 +36,8 @@ agricultural-pharmacy/
 ├── templates/
 ├── static/
 ├── scripts/
+├── tests/
+│   └── e2e/                # optional Playwright browser tests
 ├── media/                 # uploaded files; not committed to Git
 └── docs/
     ├── CLAUDE.md
@@ -68,6 +72,7 @@ The tree is a useful map, not an exhaustive listing of every package initializer
 
 - `base.txt` — runtime dependencies including Django, django-environ, PostgreSQL driver and Pillow.
 - `dev.txt` — base dependencies plus pytest, pytest-django and font tooling used by development scripts/tests.
+- `e2e.txt` — optional Playwright and pytest-playwright dependencies for the browser suite.
 - `prod.txt` — PLANNED production-only dependencies such as Gunicorn, to be added with deployment work.
 
 ### `config/`
@@ -94,6 +99,7 @@ Shared functionality used across the site:
 - `templatetags/persian.py` — Persian digit and Jalali date filters.
 - `templatetags/clicks.py` — tracked call/message URL template tag.
 - `management/commands/seed_sample_data.py` — DEBUG-only, clearly marked sample data loader/remover.
+- `management/commands/prepare_browser_e2e.py` — guarded fake fixtures and a test-only staff account for the isolated E2E database.
 - `tests/` — unit and integration coverage for helpers, settings, images, static assets and click tracking.
 
 ### `apps/catalog/`
@@ -179,22 +185,27 @@ Uploaded product, expert, article and map images live under `media/` and are not
 - `scripts/subset_fonts.py` — generates the committed subsetted font files.
 - Deployment, backup and restore scripts remain planned unless their files are confirmed in the checkout.
 
-## 8. Continuous integration, planned infrastructure and browser testing
+## 8. Continuous integration and browser testing
 
 ### Continuous integration
 
-`.github/workflows/ci.yml` runs for pull requests targeting `main`, pushes to `main`, and manual dispatch. It tests Python 3.13 and 3.14 against PostgreSQL 17, installs `requirements/dev.txt`, applies database migrations, runs Django system checks, checks for missing model migrations, and runs the full pytest suite. The post-merge run for `main` commit `0fe009c` passed both Python matrix jobs and both language-analysis jobs; CodeQL passed on PR #20. Check the GitHub Actions result for the latest commit when diagnosing current CI status.
+`.github/workflows/ci.yml` runs for pull requests targeting `main`, pushes to `main`, and manual dispatch. It tests Python 3.13 and 3.14 against PostgreSQL 17, installs `requirements/dev.txt`, applies database migrations, runs Django system checks, checks for missing model migrations, and runs the full pytest suite. The post-merge run for `main` commit `8af4c95` passed Python 3.13/3.14 backend CI and the Chromium/Firefox browser matrix. CodeQL and language-analysis checks passed on PR #23. Check GitHub Actions for the latest results when diagnosing current CI status.
 
-### Planned infrastructure and browser testing
+### Browser E2E
 
-The following items are planned, not part of the current application baseline:
+The optional `tests/e2e/` suite is run explicitly, separate from the backend `pytest` suite. It covers the product gallery, product-aware consultation submission, header scroll/focus behavior, and staff stock updates with and without JavaScript. The browser workflow runs Chromium and Firefox against a disposable PostgreSQL database. `config.settings.e2e` requires a database name ending in `_e2e`, writes generated images to `.e2e-media/`, and disables Telegram credentials. The fixture command is available only under that settings profile.
+
+See [`BROWSER_TESTING.md`](BROWSER_TESTING.md) for local setup and cleanup.
+
+### Planned infrastructure
+
+The following items remain planned, not part of the current application baseline:
 
 - `docker/Dockerfile` and `docker/nginx/` — production container and Nginx configuration.
 - `compose.prod.yml` — production/staging services.
 - `scripts/deploy.sh`, `scripts/backup.sh` and `scripts/restore.sh` — deployment and backup/restore automation.
-- `tests/e2e/` — Playwright browser smoke tests, initially with a mobile viewport.
 
-These are scheduled for deployment and staging work; the hosting/domain choice remains open (D4).
+The hosting/domain choice remains open (D4).
 
 ## 9. Tests and verification
 

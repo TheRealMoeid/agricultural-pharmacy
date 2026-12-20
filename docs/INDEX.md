@@ -12,7 +12,8 @@ docs/
 │   ├── ARCHITECTURE.md
 │   └── DECISIONS.md
 ├── development/
-│   └── PROJECT_STRUCTURE.md
+│   ├── PROJECT_STRUCTURE.md
+│   └── BROWSER_TESTING.md
 ├── features/
 │   ├── CATALOG.md
 │   └── CONSULTATIONS.md
@@ -37,6 +38,7 @@ Repository-root documents:
 | System architecture and app responsibilities | [`project/ARCHITECTURE.md`](project/ARCHITECTURE.md) |
 | D-number decisions, rationale and status | [`project/DECISIONS.md`](project/DECISIONS.md) |
 | Physical codebase and file locations | [`development/PROJECT_STRUCTURE.md`](development/PROJECT_STRUCTURE.md) |
+| Browser-test isolation, setup, execution and cleanup | [`development/BROWSER_TESTING.md`](development/BROWSER_TESTING.md) |
 | Product fields, dates, image processing, gallery and product-page UX | [`features/CATALOG.md`](features/CATALOG.md) |
 | Consultation forms, product-aware questions and notifications | [`features/CONSULTATIONS.md`](features/CONSULTATIONS.md) |
 | Current phase/task status and next steps | [`planning/ROADMAP.md`](planning/ROADMAP.md) |
@@ -50,6 +52,8 @@ Repository-root documents:
 **Catalog/product work:** `CLAUDE.md` → `features/CATALOG.md` → relevant decisions in `project/DECISIONS.md` → code and tests.
 
 **Consultation work:** `CLAUDE.md` → `features/CONSULTATIONS.md` → `project/ARCHITECTURE.md` → code and tests.
+
+**Browser testing:** `development/BROWSER_TESTING.md` for the dedicated E2E database, test fixtures, browser installation and local runs.
 
 **Planning work:** `planning/ROADMAP.md` for current status; `CHANGELOG.md` for history; `requirements/ROUND_1.md` for the original matched Q&A and `requirements/CLIENT_INPUTS.md` for Round 3 client input.
 

@@ -2,8 +2,8 @@
 
 **Purpose:** working instructions for AI coding agents contributing to the agricultural pharmacy website. This is the entry point, not an encyclopedia. Use [`INDEX.md`](INDEX.md) to find the authoritative reference for a topic.
 
-Last reviewed: 2026-12-18
-Implementation baseline reviewed: `main` at `f2f6273`, after PR #19 merged on 2026-12-18.
+Last reviewed: 2026-12-20
+Implementation baseline reviewed: `main` at `8af4c95`, after PR #23 merged on 2026-12-20. PR #23 added optional browser-test infrastructure without changing production behavior.
 
 ## Project in one minute
 
@@ -44,6 +44,7 @@ Main stack: Python 3.13 or newer, Django 5.2, PostgreSQL 17, server-rendered tem
 - [`project/ARCHITECTURE.md`](project/ARCHITECTURE.md) — system design and component responsibilities.
 - [`project/DECISIONS.md`](project/DECISIONS.md) — D-number decision history and outstanding decisions.
 - [`development/PROJECT_STRUCTURE.md`](development/PROJECT_STRUCTURE.md) — codebase/file map.
+- [`development/BROWSER_TESTING.md`](development/BROWSER_TESTING.md) — isolated Playwright setup, local run instructions and cleanup.
 - [`features/CATALOG.md`](features/CATALOG.md) — product fields, dates, images, gallery and product-page UX.
 - [`features/CONSULTATIONS.md`](features/CONSULTATIONS.md) — customer requests and notifications.
 - [`planning/ROADMAP.md`](planning/ROADMAP.md) — phase/task progress, branch boundary and next steps.

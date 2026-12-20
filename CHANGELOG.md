@@ -4,6 +4,19 @@ What changed in each delivery, newest first. **Unreleased** contains changes not
 
 ## Unreleased
 
+### Phase 5, task 03 follow-up — expanded browser QA (pending merge)
+
+- Added an isolated `config.settings.e2e` profile that requires a dedicated PostgreSQL database ending in `_e2e`, writes generated test images to `.e2e-media/` and disables Telegram notifications.
+- Added a guarded `prepare_browser_e2e` command to seed fake products, a two-image gallery and a test-only staff account.
+- Expanded Playwright coverage for thumbnail/viewer navigation and zoom, product-aware consultation submission, header scroll/focus behavior, and staff stock updates with and without JavaScript.
+- Updated the browser workflow and local browser-testing guide to use the isolated environment.
+
+## 2026-12-20 — Phase 5, task 03: initial Playwright browser smoke suite (PR #23)
+
+- Added the optional Playwright browser workflow and the first three smoke checks: homepage rendering, mobile horizontal overflow and primary navigation.
+- Added the Browser E2E status badge to the README alongside the backend CI badge.
+- PR #23 merged into `main` as `8af4c95`. The post-merge Chromium, Firefox, Python 3.13 and Python 3.14 checks all passed.
+
 ## 2026-12-19 — Phase 5, task 02: PostgreSQL-backed CI
 
 - Added `.github/workflows/ci.yml`: GitHub Actions runs the full test suite on Python 3.13 and 3.14 against PostgreSQL 17 for pull requests and pushes to `main`, plus manual dispatch. The workflow uses read-only repository permissions and pins its actions to full commit SHAs.
