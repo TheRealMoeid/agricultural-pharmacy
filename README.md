@@ -1,6 +1,7 @@
 # Agricultural pharmacy website
 
 [![Tests](https://github.com/TheRealMoeid/agricultural-pharmacy/actions/workflows/ci.yml/badge.svg)](https://github.com/TheRealMoeid/agricultural-pharmacy/actions/workflows/ci.yml)
+[![Browser E2E](https://github.com/TheRealMoeid/agricultural-pharmacy/actions/workflows/browser-e2e.yml/badge.svg)](https://github.com/TheRealMoeid/agricultural-pharmacy/actions/workflows/browser-e2e.yml)
 
 A Persian-language catalog and consultation website for داروخانه گیاه‌پزشکی مهندس غیادی, a plant-protection pharmacy in Gonbad-e Kavus, Golestan.
 
@@ -35,7 +36,7 @@ You need Python 3.13 or newer, Git, and Docker (Docker Desktop on Windows or mac
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\activate
+.venv\\Scripts\\activate
 pip install -r requirements/dev.txt
 docker compose up -d db
 python manage.py migrate
