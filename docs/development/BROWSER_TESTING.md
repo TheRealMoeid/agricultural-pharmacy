@@ -2,43 +2,77 @@
 
 Last reviewed: 2026-12-20
 
-The browser suite is an optional real-browser layer for behavior that Django's test client cannot verify, such as rendered layout, responsive overflow and navigation usability.
+The optional Playwright suite covers browser behavior that Django's test client cannot verify: rendered layout, responsive overflow, interactive gallery controls, product-aware consultation submission, header visibility and the staff stock page's JavaScript enhancement and no-JavaScript fallback.
+
+## Isolation and safety
+
+Browser tests use a dedicated settings profile, PostgreSQL database and media directory:
+
+- \`config.settings.e2e\` requires an explicit PostgreSQL \`DATABASE_URL\` whose database name ends in \`_e2e\`. It refuses the normal development database.
+- Generated uploads go to \`.e2e-media/\`, not the normal \`media/\` directory.
+- Telegram credentials are forcibly blank in this settings profile. Consultation tests therefore cannot notify the real store.
+- \`prepare_browser_e2e\` creates only fake catalog records and a test-only staff account in that isolated database.
+- The Playwright test process does not use Django ORM fixtures. Django runs in a separate server process, avoiding database setup inside Playwright's asyncio-backed runner.
+
+Do not change these isolation checks to point browser tests at a real or ordinary development database.
+
+## One-time local database setup
+
+Start the local PostgreSQL service:
+
+\`\`\`powershell
+docker compose up -d db
+\`\`\`
+
+Create a separate database once (skip this if it already exists):
+
+\`\`\`powershell
+docker compose exec db createdb -U pharmacy -O pharmacy pharmacy_e2e
+\`\`\`
 
 ## Install
 
-Activate the project virtual environment, then install the optional dependencies and browsers:
+Activate the project virtual environment and install the optional dependencies and browsers:
 
-```powershell
+\`\`\`powershell
 pip install -r requirements/e2e.txt
 python -m playwright install chromium firefox
-```
+\`\`\`
 
-Start the local PostgreSQL service and apply migrations:
+## Run locally
 
-```powershell
-docker compose up -d db
-python manage.py migrate
-```
+In the first PowerShell terminal, configure the isolated database, migrate it, prepare fake data and start Django:
 
-## Run
+\`\`\`powershell
+$env:DJANGO_SETTINGS_MODULE = "config.settings.e2e"
+$env:DATABASE_URL = "postgres://pharmacy:pharmacy@127.0.0.1:5432/pharmacy_e2e"
 
-Start Django in one terminal:
-
-```powershell
+python manage.py migrate --noinput
+python manage.py prepare_browser_e2e
 python manage.py runserver 127.0.0.1:8000
-```
+\`\`\`
 
-In a second terminal, activate the same virtual environment and run:
+In a second terminal, activate the same virtual environment and set the same two environment variables before running the browser suite:
 
-```powershell
-pytest tests/e2e --browser chromium --base-url http://127.0.0.1:8000
-pytest tests/e2e --browser firefox --base-url http://127.0.0.1:8000
-```
+\`\`\`powershell
+$env:DJANGO_SETTINGS_MODULE = "config.settings.e2e"
+$env:DATABASE_URL = "postgres://pharmacy:pharmacy@127.0.0.1:5432/pharmacy_e2e"
 
-The normal `pytest` command remains the backend suite. Browser tests are opt-in and do not make browser installation a prerequisite for everyday development.
+python -m pytest tests/e2e --ds=config.settings.e2e --browser chromium --base-url http://127.0.0.1:8000
+python -m pytest tests/e2e --ds=config.settings.e2e --browser firefox --base-url http://127.0.0.1:8000
+\`\`\`
 
-## Isolation and CI
+The normal \`pytest\` command remains the backend suite. Browser tests are opt-in and do not make browser installation a prerequisite for everyday development.
 
-The browser runner does not use pytest-django database fixtures or access Django's ORM. It drives a separately running Django development server against the disposable/local development database. The CI workflow starts PostgreSQL, applies migrations, starts Django as a separate process, waits for the home page to respond, and then runs the browser tests.
+## Cleanup
 
-The dedicated CI workflow runs separately on Chromium and Firefox using Python 3.13 and PostgreSQL 17. Playwright traces are retained on test failure.
+Stop the Django server, then remove the dedicated browser-test database and generated media when they are no longer needed:
+
+\`\`\`powershell
+docker compose exec db dropdb -U pharmacy pharmacy_e2e
+Remove-Item -Recurse -Force .e2e-media
+\`\`\`
+
+## CI
+
+The \`.github/workflows/browser-e2e.yml\` workflow creates the same \`pharmacy_e2e\` database, applies migrations, prepares fake fixtures, starts Django as a separate process and runs the suite in independent Chromium and Firefox jobs. Playwright traces are retained on test failure.

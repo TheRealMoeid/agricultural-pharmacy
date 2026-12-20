@@ -30,19 +30,20 @@ jobs:
       postgres:
         image: postgres:17
         env:
-          POSTGRES_DB: pharmacy
+          POSTGRES_DB: pharmacy_e2e
           POSTGRES_USER: pharmacy
           POSTGRES_PASSWORD: pharmacy
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U pharmacy -d pharmacy"
+          --health-cmd "pg_isready -U pharmacy -d pharmacy_e2e"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
 
     env:
-      DATABASE_URL: postgres://pharmacy:pharmacy@127.0.0.1:5432/pharmacy
+      DATABASE_URL: postgres://pharmacy:pharmacy@127.0.0.1:5432/pharmacy_e2e
+      DJANGO_SETTINGS_MODULE: config.settings.e2e
 
     steps:
       - name: Check out source
@@ -64,6 +65,9 @@ jobs:
       - name: Apply database migrations
         run: python manage.py migrate --noinput
 
+      - name: Prepare disposable browser fixtures
+        run: python manage.py prepare_browser_e2e
+
       - name: Start Django test server
         run: |
           python manage.py runserver 127.0.0.1:8000 --noreload > /tmp/django-e2e.log 2>&1 &
@@ -77,4 +81,4 @@ jobs:
           exit 1
 
       - name: Run browser tests
-        run: python -m pytest tests/e2e --browser ${{ matrix.browser }} --base-url http://127.0.0.1:8000 --tracing retain-on-failure
+        run: python -m pytest tests/e2e --ds=config.settings.e2e --browser ${{ matrix.browser }} --base-url http://127.0.0.1:8000 --tracing retain-on-failure

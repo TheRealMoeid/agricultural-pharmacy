@@ -1,7 +1,7 @@
 # Architecture
 
-Last reviewed: 2026-12-18
-Implementation baseline: `main` at `f2f6273`, after PR #19 merged on 2026-12-18.
+Last reviewed: 2026-12-20
+Implementation baseline: `main` at `8af4c95`, after PR #23 merged on 2026-12-20. PR #23 added optional browser-test infrastructure without changing production behavior.
 
 Status labels: **CONFIRMED** means an agreed requirement or decision; **IMPLEMENTED** means present in the reviewed `main` baseline; **PLANNED** means part of the intended work but not built; **OPEN** means awaiting a decision or external information.
 
@@ -30,7 +30,7 @@ The site is a catalog and consultation service, not an online shop. It has no pu
 | Admin | Django admin plus a custom mobile stock page | In use (D2, D47) |
 | Notifications | Store's Telegram bot after request persistence | In use (D42) |
 | Settings/secrets | Environment variables via django-environ; optional local `.env` | In use (D25) |
-| Tests | pytest and pytest-django | In use; Playwright browser checks planned |
+| Tests | pytest, pytest-django and optional Playwright | Backend suite and isolated Chromium/Firefox browser suite in use |
 | Local development | Django in a virtual environment; PostgreSQL in Docker Compose | In use (D21) |
 | Production web tier | Nginx + Gunicorn + Django + PostgreSQL | Planned; hosting/domain open (D4) |
 
@@ -164,7 +164,7 @@ The target is a usable site on a weak mobile connection.
 
 ## 12. Testing and verification
 
-The project uses pytest and pytest-django. Model constraints, admin behavior, search, forms, notifications, image processing, migrations and template behavior have automated coverage in the relevant app test directories.
+The project uses pytest and pytest-django for backend and integration coverage. An optional Playwright suite under `tests/e2e/` verifies browser-only behavior: responsive overflow, the product gallery, product-aware consultation submission, header scroll/focus behavior, and staff stock updates with and without JavaScript. It is separate from the normal `pytest` command.
 
 Recorded local verification for the merged `main` baseline on 2026-12-18:
 
@@ -173,7 +173,7 @@ Recorded local verification for the merged `main` baseline on 2026-12-18:
 - `python manage.py check`: no issues.
 - `python manage.py makemigrations --check --dry-run`: no changes detected.
 
-These are local results, not a claim that GitHub Actions ran. Phase 4 task 6c remains unimplemented pending source materials; see [`../planning/ROADMAP.md`](../planning/ROADMAP.md).
+These are local results, not a claim that GitHub Actions ran. The browser workflow runs against a separate PostgreSQL database using `config.settings.e2e`; that profile requires an explicit `*_e2e` database, writes uploads to `.e2e-media/` and forcibly disables Telegram notifications. The Playwright runner drives a separately running Django server and does not use pytest-django database fixtures. Post-merge CI for `8af4c95` passed both backend Python versions and both browser jobs. See [`../development/BROWSER_TESTING.md`](../development/BROWSER_TESTING.md) for the local workflow. Phase 4 task 6c remains unimplemented pending source materials; see [`../planning/ROADMAP.md`](../planning/ROADMAP.md).
 
 ## 13. Deployment
 
