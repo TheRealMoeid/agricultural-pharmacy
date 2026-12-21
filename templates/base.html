@@ -5,11 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ site.store_name }}{% endblock %}</title>
   <meta name="description" content="{% block meta_description %}{{ site.store_name }} در گنبدکاووس: فروش سموم و کودهای تقویتی کشاورزی، همراه با مشاوره رایگان کارشناسان.{% endblock %}">
+
   <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/favicon-32.png' %}">
   <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+
   <link rel="preload" href="{% static 'fonts/Vazirmatn-Regular.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{% static 'fonts/Vazirmatn-Bold.woff2' %}" as="font" type="font/woff2" crossorigin>
+
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
   <script src="{% static 'js/header.js' %}" defer></script>
+
   {% block head %}{% endblock %}
 </head>
 <body class="flex min-h-full flex-col bg-stone-50 pb-24 text-stone-900 antialiased md:pb-0">

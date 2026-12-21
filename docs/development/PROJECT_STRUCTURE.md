@@ -26,7 +26,7 @@ agricultural-pharmacy/
 ├── pytest.ini
 ├── requirements/
 ├── config/
-│   └── settings/e2e.py     # isolated browser-test settings
+│   └── settings/e2e.py     # isolated browser/performance test settings
 ├── apps/
 │   ├── core/
 │   ├── catalog/
@@ -37,6 +37,8 @@ agricultural-pharmacy/
 ├── templates/
 ├── static/
 ├── scripts/
+│   ├── tailwind.py
+│   ├── subset_fonts.py
 │   └── performance_audit.py
 ├── tests/
 │   └── e2e/                # optional Playwright browser tests
@@ -97,13 +99,14 @@ Shared functionality used across the site:
 - `views.py` / `urls.py` — tracked click redirect endpoint.
 - `phone.py` — Iranian phone-number normalization and derived formats.
 - `text.py` — Persian letter/text/digit normalization.
+- `constants.py` — names shared by the isolated browser and performance fixture commands.
 - `jalali.py` / `forms.py` — Jalali/Gregorian conversion and Jalali admin date field.
 - `images.py` / `fields.py` — upload validation, image processing and `WebPImageField`.
 - `templatetags/persian.py` — Persian digit and Jalali date filters.
 - `templatetags/clicks.py` — tracked call/message URL template tag.
 - `management/commands/seed_sample_data.py` — DEBUG-only, clearly marked sample data loader/remover.
 - `management/commands/prepare_browser_e2e.py` — guarded fake fixtures and a test-only staff account for the isolated E2E database.
-- `management/commands/prepare_performance_e2e.py` — extends the isolated dataset to at least 200 synthetic products and creates a small set of generated gallery images for performance measurements.
+- `management/commands/prepare_performance_e2e.py` — extends the isolated dataset to at least 200 synthetic products and ensures every product has a processed image at a unique URL, using twelve deterministic source variants.
 - `tests/` — unit and integration coverage for helpers, settings, images, static assets, click tracking and the performance fixture safety guard.
 
 ### `apps/catalog/`

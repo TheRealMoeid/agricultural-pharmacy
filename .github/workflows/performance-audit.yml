@@ -77,7 +77,30 @@ jobs:
           cat /tmp/django-performance.log
           exit 1
 
+      - name: Measure unthrottled Django response time
+        id: unthrottled-server
+        run: |
+          mkdir -p performance-artifacts
+          timing_file=performance-artifacts/server-ttfb-seconds.txt
+          : > "$timing_file"
+          for attempt in {1..5}; do
+            timing="$(curl --fail --silent --show-error --output /dev/null \
+              --write-out '%{time_starttransfer}' \
+              http://127.0.0.1:8000/products/)"
+            printf '%s\n' "$timing" >> "$timing_file"
+          done
+          median_seconds="$(sort -n "$timing_file" | sed -n '3p')"
+          if [ -z "$median_seconds" ]; then
+            echo "Could not calculate the median from five successful curl probes."
+            exit 1
+          fi
+          echo "seconds=$median_seconds" >> "$GITHUB_OUTPUT"
+          echo "Unthrottled Django /products/ TTFB median (5 probes): ${median_seconds}s" \
+            >> "$GITHUB_STEP_SUMMARY"
+
       - name: Run mobile and constrained-network audit
+        env:
+          PERFORMANCE_AUDIT_SERVER_TTFB_SECONDS: ${{ steps.unthrottled-server.outputs.seconds }}
         run: python scripts/performance_audit.py --base-url http://127.0.0.1:8000 --output-dir performance-artifacts --runs 3
 
       - name: Add report to workflow summary
@@ -88,7 +111,7 @@ jobs:
         if: always() && hashFiles('performance-artifacts/performance-results.json') != ''
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: performance-audit-${{ github.sha }}
+          name: performance-audit-${{ env.PERFORMANCE_AUDIT_COMMIT_SHA }}
           path: performance-artifacts/
           if-no-files-found: warn
           retention-days: 30
