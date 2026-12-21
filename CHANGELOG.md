@@ -6,11 +6,10 @@ What changed in each delivery, newest first. **Unreleased** contains changes not
 
 ### Phase 5, task 04 — mobile performance audit (in progress)
 
-- Corrects the synthetic catalog so every product has a processed image at a distinct per-product URL. Twelve deterministic textured source variants pass through the normal WebP pipeline; their processed WebP/thumbnail pairs are copied to unique product URLs.
-- Adds a one-off Long Tasks observer sanity check, session-window CLS calculation, CLS source-node/rectangle capture with shift start times, per-metric median/min/max spread, max failed-request/HTTP-error counts, and per-sample exception capture that writes the report before returning a non-zero exit status.
-- Adds five unthrottled `curl` TTFB probes for `/products/` and uses the PR-head commit SHA for the report and artifact name.
-- The initial CI baseline from run `50669279101` is superseded: only 12 products had images, so its list/search transfer figures understate an image-bearing 200-product catalog. Replacement measurements must be produced by CI; no new numbers are inferred or entered by hand.
-- Measurements remain Chromium/browser-emulated on Django's development server. They are not Lighthouse scores, production metrics or real-device evidence; Android/staging validation and final user-facing budgets remain outstanding.
+- PR #25 added the audit harness, all-image fixture, Long Tasks sanity check, session-window CLS with source rectangles, per-metric spread, unthrottled `/products/` TTFB probes and guarded fixture command; it merged into `main` as `5b113f1` on 2026-12-21.
+- The replacement all-image baseline from run `50819458225` on `5b113f1` is recorded in `docs/development/PERFORMANCE_AUDIT.md`. The earlier run `50669279101` remains documented as superseded historical evidence because only 12 products had images.
+- Task 04A replaces the consultation-form tab bar's font-width-dependent wrapping layout with a responsive grid and adds a regression test. Draft PR #26's post-fix Performance Audit run `50878347773` (commit `7db5278`) shows the consultation constrained CLS median at `0.000` (range `0.000–0.0283`, versus baseline `0.130`/`0.000–0.160`), with no tab-row source movement and the old 52 px wrap absent. The same run exposed a timing-dependent font-swap shift on the unchanged product-detail page (constrained CLS approximately `0.0366–0.0381`, 30–34 px movement); it is recorded as a pre-existing issue and separate follow-up outside 04A, with no product-detail, shared-header or global font-loading changes in PR #26.
+- Measurements remain Chromium/browser-emulated on Django's development server. They are not Lighthouse scores, production metrics or real-device evidence; Task 04 remains in progress, Android/staging validation and final user-facing budgets remain outstanding, and task 04B is blocked until 04A is reviewed and merged.
 
 ## 2026-12-20 — Phase 5, task 03 follow-up: expanded browser QA (PR #24)
 

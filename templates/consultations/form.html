@@ -6,7 +6,7 @@
 <h1 class="text-2xl font-bold text-brand-800">{% if selected_product %}پرسش درباره این محصول{% else %}مشاوره رایگان با کارشناسان{% endif %}</h1>
 <p class="mt-2 text-stone-600">شماره موبایل‌تان را بنویسید تا کارشناس با شما تماس بگیرد. اگر عجله دارید، مستقیم تماس بگیرید.</p>
 
-<nav aria-label="نوع درخواست" class="mt-4 flex flex-wrap gap-2">
+<nav aria-label="نوع درخواست" class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
   <a href="{% url 'consultations:form' %}?kind={{ Kind.QUESTION.value }}{% if selected_product %}&amp;product={{ selected_product.pk }}{% endif %}"{% if kind == Kind.QUESTION %} aria-current="true" class="inline-flex min-h-11 items-center rounded-lg border border-brand-600 bg-brand-600 px-4 text-sm font-bold text-white"{% else %} class="inline-flex min-h-11 items-center rounded-lg border border-stone-200 bg-white px-4 text-sm hover:bg-brand-50"{% endif %}>پرسش از کارشناس</a>
   <a href="{% url 'consultations:form' %}?kind={{ Kind.FARM_VISIT.value }}"{% if kind == Kind.FARM_VISIT %} aria-current="true" class="inline-flex min-h-11 items-center rounded-lg border border-brand-600 bg-brand-600 px-4 text-sm font-bold text-white"{% else %} class="inline-flex min-h-11 items-center rounded-lg border border-stone-200 bg-white px-4 text-sm hover:bg-brand-50"{% endif %}>درخواست بازدید از مزرعه</a>
 </nav>

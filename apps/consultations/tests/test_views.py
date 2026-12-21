@@ -62,6 +62,19 @@ def test_the_form_opens_on_the_question_form_by_default(client):
     assert tabs(html) == [("\u067e\u0631\u0633\u0634 \u0627\u0632 \u06a9\u0627\u0631\u0634\u0646\u0627\u0633", True), ("\u062f\u0631\u062e\u0648\u0627\u0633\u062a \u0628\u0627\u0632\u062f\u06cc\u062f \u0627\u0632 \u0645\u0632\u0631\u0639\u0647", False)]
 
 
+def test_the_form_kind_tabs_use_a_non_wrapping_responsive_grid(client):
+    html = client.get(URL).content.decode()
+    nav = re.search(r"<nav[^>]*>(.*?)</nav>", html, re.S)
+    assert nav
+    nav_classes = re.search(r'class="([^"]*)"', nav.group(0)).group(1).split()
+    assert {"grid", "grid-cols-1", "sm:grid-cols-2", "gap-2"} <= set(nav_classes)
+    assert "flex-wrap" not in nav_classes
+    links = re.findall(r'<a href="[^"]*"([^>]*)>', nav.group(1), re.S)
+    assert len(links) == 2
+    for attrs in links:
+        assert "min-h-11" in re.search(r'class="([^"]*)"', attrs).group(1).split()
+
+
 def test_kind_farm_visit_shows_the_farm_visit_form(client):
     html = client.get(URL, {"kind": "farm_visit"}).content.decode()
     assert 'name="village_or_address"' in html
