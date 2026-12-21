@@ -3,7 +3,7 @@
 **Purpose:** working instructions for AI coding agents contributing to the agricultural pharmacy website. This is the entry point, not an encyclopedia. Use [`INDEX.md`](INDEX.md) to find the authoritative reference for a topic.
 
 Last reviewed: 2026-12-20
-Implementation baseline reviewed: `main` at `8af4c95`, after PR #23 merged on 2026-12-20. PR #23 added optional browser-test infrastructure without changing production behavior.
+Implementation baseline reviewed: `main` at `6c28b04`, after PR #24 merged on 2026-12-20. PRs #23 and #24 added isolated browser QA infrastructure and coverage without changing production behavior.
 
 ## Project in one minute
 
@@ -45,6 +45,7 @@ Main stack: Python 3.13 or newer, Django 5.2, PostgreSQL 17, server-rendered tem
 - [`project/DECISIONS.md`](project/DECISIONS.md) — D-number decision history and outstanding decisions.
 - [`development/PROJECT_STRUCTURE.md`](development/PROJECT_STRUCTURE.md) — codebase/file map.
 - [`development/BROWSER_TESTING.md`](development/BROWSER_TESTING.md) — isolated Playwright setup, local run instructions and cleanup.
+- [`development/PERFORMANCE_AUDIT.md`](development/PERFORMANCE_AUDIT.md) — repeatable mobile/network-emulated performance measurements and their limits.
 - [`features/CATALOG.md`](features/CATALOG.md) — product fields, dates, images, gallery and product-page UX.
 - [`features/CONSULTATIONS.md`](features/CONSULTATIONS.md) — customer requests and notifications.
 - [`planning/ROADMAP.md`](planning/ROADMAP.md) — phase/task progress, branch boundary and next steps.
@@ -62,4 +63,4 @@ python manage.py makemigrations --check --dry-run
 python scripts/tailwind.py build
 ```
 
-The merged `main` baseline was locally verified on 2026-12-18: `pytest` (**1,081 passed**), `pytest apps/catalog/tests/test_product_gallery.py -q` (**5 passed**), `manage.py check` (no issues), and `makemigrations --check --dry-run` (no changes detected). These results are local and do not imply a GitHub Actions run. See [`planning/ROADMAP.md`](planning/ROADMAP.md).
+The PR #19 application baseline was locally verified on 2026-12-18: `pytest` (**1,081 passed**), `pytest apps/catalog/tests/test_product_gallery.py -q` (**5 passed**), `manage.py check` (no issues), and `makemigrations --check --dry-run` (no changes detected). These results are local and do not imply a GitHub Actions run. See [`planning/ROADMAP.md`](planning/ROADMAP.md).

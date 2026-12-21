@@ -125,11 +125,22 @@ def test_the_page_loads_nothing_from_other_websites(client):
     assert "@import" not in html
 
 
-def test_the_page_uses_our_own_stylesheet_and_preloads_the_regular_font(client):
+def test_the_page_uses_our_own_stylesheet_and_preloads_both_fonts(client):
     html = get_home(client)
-    assert '<link rel="stylesheet" href="/static/css/site.css">' in html
-    assert 'rel="preload" href="/static/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin' in html
-    assert "Vazirmatn-Bold" not in html
+    stylesheet = '<link rel="stylesheet" href="/static/css/site.css">'
+    regular_preload = (
+        '<link rel="preload" href="/static/fonts/Vazirmatn-Regular.woff2" '
+        'as="font" type="font/woff2" crossorigin>'
+    )
+    bold_preload = (
+        '<link rel="preload" href="/static/fonts/Vazirmatn-Bold.woff2" '
+        'as="font" type="font/woff2" crossorigin>'
+    )
+    assert stylesheet in html
+    assert regular_preload in html
+    assert bold_preload in html
+    assert html.index(regular_preload) < html.index(stylesheet)
+    assert html.index(bold_preload) < html.index(stylesheet)
 
 
 def test_the_store_name_is_in_the_header(client):

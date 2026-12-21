@@ -12,6 +12,7 @@ from django.core.management import BaseCommand, CommandError, call_command
 from django.db import connection
 
 from apps.catalog.models import Product, ProductImage, ProductType
+from apps.core.constants import BROWSER_E2E_PRODUCT_TYPE_NAME
 
 
 GALLERY_SLUG = "browser-e2e-gallery"
@@ -51,7 +52,7 @@ class Command(BaseCommand):
 
         call_command("seed_sample_data", verbosity=0)
 
-        product_type, _ = ProductType.objects.get_or_create(name="[E2E] Browser test type")
+        product_type, _ = ProductType.objects.get_or_create(name=BROWSER_E2E_PRODUCT_TYPE_NAME)
         gallery, _ = Product.objects.update_or_create(
             slug=GALLERY_SLUG,
             defaults={

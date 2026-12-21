@@ -4,12 +4,21 @@ What changed in each delivery, newest first. **Unreleased** contains changes not
 
 ## Unreleased
 
-### Phase 5, task 03 follow-up — expanded browser QA (pending merge)
+### Phase 5, task 04 — mobile performance audit (in progress)
+
+- Corrects the synthetic catalog so every product has a processed image at a distinct per-product URL. Twelve deterministic textured source variants pass through the normal WebP pipeline; their processed WebP/thumbnail pairs are copied to unique product URLs.
+- Adds a one-off Long Tasks observer sanity check, session-window CLS calculation, CLS source-node/rectangle capture with shift start times, per-metric median/min/max spread, max failed-request/HTTP-error counts, and per-sample exception capture that writes the report before returning a non-zero exit status.
+- Adds five unthrottled `curl` TTFB probes for `/products/` and uses the PR-head commit SHA for the report and artifact name.
+- The initial CI baseline from run `50669279101` is superseded: only 12 products had images, so its list/search transfer figures understate an image-bearing 200-product catalog. Replacement measurements must be produced by CI; no new numbers are inferred or entered by hand.
+- Measurements remain Chromium/browser-emulated on Django's development server. They are not Lighthouse scores, production metrics or real-device evidence; Android/staging validation and final user-facing budgets remain outstanding.
+
+## 2026-12-20 — Phase 5, task 03 follow-up: expanded browser QA (PR #24)
 
 - Added an isolated `config.settings.e2e` profile that requires a dedicated PostgreSQL database ending in `_e2e`, writes generated test images to `.e2e-media/` and disables Telegram notifications.
 - Added a guarded `prepare_browser_e2e` command to seed fake products, a two-image gallery and a test-only staff account.
 - Expanded Playwright coverage for thumbnail/viewer navigation and zoom, product-aware consultation submission, header scroll/focus behavior, and staff stock updates with and without JavaScript.
 - Updated the browser workflow and local browser-testing guide to use the isolated environment.
+- PR #24 merged into `main` as `6c28b04`; post-merge backend CI, Chromium and Firefox jobs passed.
 
 ## 2026-12-20 — Phase 5, task 03: initial Playwright browser smoke suite (PR #23)
 

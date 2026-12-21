@@ -23,6 +23,9 @@ htmlcov/
 playwright-report/
 test-results/
 
+# Local performance audit output
+/performance-artifacts*/
+
 # The Tailwind program that scripts/tailwind.py downloads (D36)
 .tools/
 

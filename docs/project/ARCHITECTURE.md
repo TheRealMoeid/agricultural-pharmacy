@@ -1,7 +1,7 @@
 # Architecture
 
 Last reviewed: 2026-12-20
-Implementation baseline: `main` at `8af4c95`, after PR #23 merged on 2026-12-20. PR #23 added optional browser-test infrastructure without changing production behavior.
+Implementation baseline: `main` at `6c28b04`, after PR #24 merged on 2026-12-20. PRs #23 and #24 added isolated browser QA infrastructure without changing production behavior.
 
 Status labels: **CONFIRMED** means an agreed requirement or decision; **IMPLEMENTED** means present in the reviewed `main` baseline; **PLANNED** means part of the intended work but not built; **OPEN** means awaiting a decision or external information.
 
@@ -156,24 +156,25 @@ The store's own Telegram bot is the implemented notification channel (D42). Bot 
 
 The target is a usable site on a weak mobile connection.
 
-- Product images use a main WebP variant (800 px max long side, target 50 KB) and a thumbnail (320 px, target 12 KB). Gallery storage and lazy loading are described in `../features/CATALOG.md`.
+- Product images use a main WebP variant (800 px max long side, target 50 KB) and a thumbnail (320 px, target 12 KB). These are existing D31 targets, not a measured guarantee for every uploaded image. Gallery storage and lazy loading are described in `../features/CATALOG.md`.
 - Product queries use `select_related`/`prefetch_related` to avoid per-row query growth.
 - Fonts are self-hosted and subsetted; CSS is built from templates and committed.
-- JavaScript is small and has no external runtime dependencies.
-- Caching is not introduced without measurement. Before launch, measure on a real phone and with throttled network tools.
+- JavaScript is first-party, page-specific where practical, and has no external runtime dependencies.
+- The current committed bundle inventory and repeatable browser-emulated measurements are documented in `../development/PERFORMANCE_AUDIT.md`. CI measurements use a synthetic catalog and Django's development server; they are comparative evidence, not field data or production TTFB.
+- Do not add application caching or relax asset quality limits without measurement. Final user-experience budgets require a real Android device and a deployed staging environment.
 
 ## 12. Testing and verification
 
 The project uses pytest and pytest-django for backend and integration coverage. An optional Playwright suite under `tests/e2e/` verifies browser-only behavior: responsive overflow, the product gallery, product-aware consultation submission, header scroll/focus behavior, and staff stock updates with and without JavaScript. It is separate from the normal `pytest` command.
 
-Recorded local verification for the merged `main` baseline on 2026-12-18:
+Historical local verification on the PR #19 application baseline (2026-12-18):
 
 - `pytest`: **1,081 passed**.
 - `pytest apps/catalog/tests/test_product_gallery.py -q`: **5 passed**.
 - `python manage.py check`: no issues.
 - `python manage.py makemigrations --check --dry-run`: no changes detected.
 
-These are local results, not a claim that GitHub Actions ran. The browser workflow runs against a separate PostgreSQL database using `config.settings.e2e`; that profile requires an explicit `*_e2e` database, writes uploads to `.e2e-media/` and forcibly disables Telegram notifications. The Playwright runner drives a separately running Django server and does not use pytest-django database fixtures. Post-merge CI for `8af4c95` passed both backend Python versions and both browser jobs. See [`../development/BROWSER_TESTING.md`](../development/BROWSER_TESTING.md) for the local workflow. Phase 4 task 6c remains unimplemented pending source materials; see [`../planning/ROADMAP.md`](../planning/ROADMAP.md).
+These are historical local results, not the current main-branch test count and not a claim that GitHub Actions ran. Post-merge CI for `6c28b04` passed the Python 3.13 and 3.14 backend jobs and the Chromium and Firefox browser jobs. The browser workflow uses a separate PostgreSQL database through `config.settings.e2e`, requires an explicit `*_e2e` database, writes uploads to `.e2e-media/` and disables Telegram credentials. The Playwright runner drives a separately running Django server and does not use pytest-django database fixtures. See [`../development/BROWSER_TESTING.md`](../development/BROWSER_TESTING.md) for the local workflow and [`../development/PERFORMANCE_AUDIT.md`](../development/PERFORMANCE_AUDIT.md) for performance measurements. Phase 4 task 6c remains unimplemented pending source materials; see [`../planning/ROADMAP.md`](../planning/ROADMAP.md).
 
 ## 13. Deployment
 

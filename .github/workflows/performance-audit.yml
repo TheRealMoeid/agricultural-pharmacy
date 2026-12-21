@@ -1,0 +1,117 @@
+name: Performance Audit
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: performance-audit-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Mobile performance baseline / Chromium / PostgreSQL 17
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: pharmacy_e2e
+          POSTGRES_USER: pharmacy
+          POSTGRES_PASSWORD: pharmacy
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pharmacy -d pharmacy_e2e"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgres://pharmacy:pharmacy@127.0.0.1:5432/pharmacy_e2e
+      DJANGO_SETTINGS_MODULE: config.settings.e2e
+      PERFORMANCE_AUDIT_COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements/*.txt
+
+      - name: Install browser audit dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements/e2e.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Apply database migrations
+        run: python manage.py migrate --noinput
+
+      - name: Prepare disposable performance fixtures
+        run: python manage.py prepare_performance_e2e
+
+      - name: Start Django audit server
+        run: |
+          python manage.py runserver 127.0.0.1:8000 --noreload > /tmp/django-performance.log 2>&1 &
+          for attempt in {1..45}; do
+            if curl --fail --silent http://127.0.0.1:8000/ > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/django-performance.log
+          exit 1
+
+      - name: Measure unthrottled Django response time
+        id: unthrottled-server
+        run: |
+          mkdir -p performance-artifacts
+          timing_file=performance-artifacts/server-ttfb-seconds.txt
+          : > "$timing_file"
+          for attempt in {1..5}; do
+            timing="$(curl --fail --silent --show-error --output /dev/null \
+              --write-out '%{time_starttransfer}' \
+              http://127.0.0.1:8000/products/)"
+            printf '%s\n' "$timing" >> "$timing_file"
+          done
+          median_seconds="$(sort -n "$timing_file" | sed -n '3p')"
+          if [ -z "$median_seconds" ]; then
+            echo "Could not calculate the median from five successful curl probes."
+            exit 1
+          fi
+          echo "seconds=$median_seconds" >> "$GITHUB_OUTPUT"
+          echo "Unthrottled Django /products/ TTFB median (5 probes): ${median_seconds}s" \
+            >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Run mobile and constrained-network audit
+        env:
+          PERFORMANCE_AUDIT_SERVER_TTFB_SECONDS: ${{ steps.unthrottled-server.outputs.seconds }}
+        run: python scripts/performance_audit.py --base-url http://127.0.0.1:8000 --output-dir performance-artifacts --runs 3
+
+      - name: Add report to workflow summary
+        if: always() && hashFiles('performance-artifacts/performance-report.md') != ''
+        run: cat performance-artifacts/performance-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload raw measurements
+        if: always() && hashFiles('performance-artifacts/performance-results.json') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: performance-audit-${{ env.PERFORMANCE_AUDIT_COMMIT_SHA }}
+          path: performance-artifacts/
+          if-no-files-found: warn
+          retention-days: 30
