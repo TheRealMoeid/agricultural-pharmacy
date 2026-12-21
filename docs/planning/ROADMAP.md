@@ -1,8 +1,8 @@
 # Project roadmap and delivery status
 
-Last reviewed: 2026-12-20
-Main application baseline: `6c28b04` (PR #24 merged on 2026-12-20; PRs #23–#24 added browser-test infrastructure only, with no production behavior changes).
-CI baseline: `main` at `6c28b04`; post-merge Python 3.13/3.14 backend CI and Chromium/Firefox browser checks passed.
+Last reviewed: 2026-12-21
+Main application baseline: `5b113f1` (PR #25 merged on 2026-12-21; mobile performance audit harness and all-image fixture).
+CI baseline: `main` at `5b113f1`; post-merge CI and Performance Audit run `50819458225` passed. Task 04A follow-up is under review on `phase5/04a-performance-cls-transfer`.
 Previous documentation baseline: `main` at `a0bc225` (Phase 5 Task 01 merged on 2026-12-18; source commit `b441d10`).
 Scope: merged implementation, local verification and GitHub Actions CI on `main`.
 
@@ -140,7 +140,7 @@ Do not invent missing facts, tags, photos or a map pin; retain empty optional fi
 | 01 | Synchronize documentation with the merged `main` baseline | Complete; merged into `main` as `b441d10` (merge commit `a0bc225`) |
 | 02 | Add GitHub Actions CI using PostgreSQL 17 | Complete; merged in PR #20 as `0fe009c`; Python 3.13 and 3.14 jobs passed |
 | 03 | Browser/functional QA; add and expand the Playwright suite | Complete; initial smoke suite in PR #23 and expanded gallery, consultation, header and stock coverage in PR #24; merged as `6c28b04`. Post-merge backend CI, Chromium and Firefox passed |
-| 04 | Measure mobile and low-bandwidth performance, then set evidence-based budgets | In progress on `phase5/04-performance-audit`; first CI baseline was superseded because only 12 products had images. The corrected fixture gives every product a distinct image URL; a replacement CI run is required. Android/staging validation and final budgets remain outstanding |
+| 04 | Measure mobile and low-bandwidth performance, then set evidence-based budgets | In progress. PR #25 merged as `5b113f1`; replacement all-image baseline run `50819458225` recorded. Task 04A fixes the confirmed consultation-form CLS cause and documents the baseline; Android/staging validation and final budgets remain outstanding |
 | 05 | Review security and production settings, including proxy/rate-limit assumptions | Not started |
 | 06 | Staging acceptance trial with Habibollah | Not started; requires a safe staging environment |
 
@@ -148,7 +148,7 @@ Phase 5 does not include production deployment, backups or handover; those remai
 
 ## Recommended next steps
 
-1. Run the corrected Task 04 audit with images on every synthetic product; review the new medians/ranges, Long Tasks sanity check, unthrottled curl probe and CLS source data. The previous image-incomplete baseline is superseded.
+1. Review and validate task 04A: consultation-form tab-wrap CLS fix, recorded PR #25 baseline and transfer analysis. Only after 04A is reviewed and merged should Android/staging validation begin.
 2. Repeat the key routes on an actual Android phone against a safe staging deployment; CI emulation is not a substitute before setting final user-facing budgets.
 3. Review security and production settings, including proxy and rate-limit assumptions.
 4. Prepare a safe staging environment and run the acceptance trial with Habibollah.

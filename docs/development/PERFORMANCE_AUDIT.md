@@ -17,7 +17,7 @@ Committed file sizes at main commit `6c28b04` (raw bytes; not transfer sizes):
 | `product-call-bar.js` | 2,053 | 2.0 | Product detail pages only |
 | `product-gallery.js` | 19,925 | 19.5 | Product detail pages only |
 
-These are repository file sizes, not compressed responses. The regular and bold fonts together are 45,012 bytes. The base template preloads only the regular font. Product gallery JavaScript is page-specific. Product-list thumbnails and product-detail gallery images use the existing WebP pipeline; D31's 50 KB main-image and 12 KB thumbnail figures remain targets rather than guaranteed maxima for all source images.
+These are repository file sizes, not compressed responses. The regular and bold fonts together are 45,012 bytes. The base template preloads both weights (PR #25). Product gallery JavaScript is page-specific. Product-list thumbnails and product-detail gallery images use the existing WebP pipeline; D31's 50 KB main-image and 12 KB thumbnail figures remain targets rather than guaranteed maxima for all source images.
 
 The repository also contains several top-level static image files. They are not assumed to be part of the customer page payload unless the audit's resource-timing output records a request for them. Do not delete these files based only on their size.
 
@@ -83,13 +83,15 @@ Each page/profile combination runs three times. The report uses the median and a
 
 The workflow writes `performance-report.md` to the Actions job summary and uploads `performance-results.json` plus the Markdown report as a 30-day artifact. The artifact name and report metadata use `PERFORMANCE_AUDIT_COMMIT_SHA`. CI results should be compared only with runs made using the same workflow, browser family, profiles, fixtures and runner environment.
 
-## 3. Superseded first CI baseline
+## 3. CI baselines
+
+### Superseded first CI baseline
 
 **Run:** [Performance Audit #2](https://github.com/TheRealMoeid/agricultural-pharmacy/actions/runs/50669279101), completed 2026-12-20.
 
 This run completed successfully, but its image fixture was incomplete: only 12 products had images, while the other catalogue rows did not. The generated images were also simple flat-colour shapes. The resulting product-list and search transfer figures therefore understated a realistic catalogue where nearly every product has a photo. The reported initial image count was bounded by the number of image-bearing fixtures, not a valid test of lazy loading across a photo-bearing 200-product catalogue.
 
-The previous table is retained only as historical evidence of that first run. **Do not use these numbers as the current product-list/search baseline or set performance budgets from them.** They are superseded by the all-products-have-images fixture described above. A new CI run must generate the replacement baseline; its values must be taken from the new raw artifact, never edited into this document by hand.
+The previous table is retained only as historical evidence of that first run. **Do not use these numbers as the current product-list/search baseline or set performance budgets from them.** They are superseded by the all-products-have-images fixture described above and by the replacement CI run below.
 
 | Page | Profile | FCP ms | LCP ms | CLS | Requests | Transfer KiB |
 |---|---|---:|---:|---:|---:|---:|
@@ -105,6 +107,38 @@ The previous table is retained only as historical evidence of that first run. **
 | Consultation form | Mobile constrained | 1,688 | 1,688 | 0.160 | 6 | 83.5 |
 
 The previous run did not perform a Long Tasks observer sanity check, so its zero long-task values are not treated as a verified finding. It also did not capture CLS source nodes; the source of the consultation-page shift is unknown and no cause is assumed. The previous navigation TTFB values tracked the configured 150 ms / 400 ms CDP latency and did not measure Django response time independently.
+
+### Replacement all-image CI baseline (PR #25)
+
+**Run:** [Performance Audit #3](https://github.com/TheRealMoeid/agricultural-pharmacy/actions/runs/50819458225), completed 2026-12-21.
+
+**Commit:** `5b113f1a40efd8fb1f9ed3d2cecc7f3baad226f1` (merge of PR #25).
+
+**Dataset:** at least 200 synthetic products, each with a unique processed image URL.
+
+The run passed its Long Tasks observer sanity check (120.0 ms observed for the 120 ms busy loop), recorded zero failed requests and zero HTTP errors, and reported an unthrottled Django `/products/` TTFB median of 49.6 ms from five curl probes. Navigation TTFB stayed at the configured CDP latencies (150 ms and 400 ms). Medians from the raw artifact:
+
+| Page | Profile | FCP ms | LCP ms | CLS | Long-task ms | Requests | Images | Transfer KiB |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Home | Mobile fast | 752 | 752 | 0.000 | 0 | 6 | 0 | 81.3 |
+| Home | Mobile constrained | 1,800 | 1,800 | 0.000 | 0 | 6 | 0 | 81.3 |
+| Product list | Mobile fast | 932 | 1,164 | 0.000 | 0 | 14 | 8 | 372.0 |
+| Product list | Mobile constrained | 2,108 | 2,708 | 0.000 | 0 | 22 | 16 | 452.7 |
+| Product search | Mobile fast | 932 | 1,352 | 0.000 | 0 | 14 | 8 | 364.0 |
+| Product search | Mobile constrained | 2,152 | 3,392 | 0.000 | 0 | 20 | 14 | 424.4 |
+| Product detail/gallery | Mobile fast | 820 | 820 | 0.000 | 0 | 11 | 4 | 117.7 |
+| Product detail/gallery | Mobile constrained | 2,148 | 2,148 | 0.000 | 0 | 11 | 4 | 117.7 |
+| Consultation form | Mobile fast | 792 | 792 | 0.000 | 0 | 6 | 0 | 83.6 |
+| Consultation form | Mobile constrained | 1,800 | 1,800 | 0.130 | 0 | 6 | 0 | 83.6 |
+
+Individual runs, rather than only medians, are preserved in the uploaded artifact.
+
+### 04A investigation notes
+
+- **Consultation form CLS:** the constrained-profile CLS median is 0.130 (range 0.000–0.160); the fast profile was 0.000 throughout. In the two nonzero constrained runs, the two form-kind links wrapped onto two rows with fallback-font metrics and returned to one row after Vazirmatn loaded. The raw source rectangles show the farm-visit tab moving from `y=333` to `y=281` and the form from `y=393` to `y=341`, a 52 px shift. Both font weights were already preloaded; the remaining issue is the wrap-dependent tab layout. The 04A template change uses a responsive grid (`grid-cols-1` on phones, `sm:grid-cols-2` from 640 px) so the rows do not depend on font width.
+- **Product detail/gallery CLS:** all six runs report 0.000 with no CLS source nodes. The older superseded run's constrained value is not reproduced by the all-image baseline, so 04A makes no product-detail change.
+- **Product-list/search transfer:** the constrained runs load more lazy thumbnails before measurement than the fast runs (list: 16 versus 8 images; search: 14 versus 8), while individual thumbnails remain about 10 KiB. The 12 largest resources retained in the raw JSON total about 155 KiB of the 424–453 KiB constrained transfer; the remainder is mostly the uncompressed HTML document plus further thumbnails. This matches D39's no-pagination decision and its requirement that Nginx gzip HTML in phase 6. No application-level pagination, compression, image-quality or product-detail change is made in 04A.
+- **Remaining measurement limit:** the raw JSON keeps only the 12 largest resource entries per sample; it does not store the document's size as a separate field. The audit remains a controlled lab comparison, not a production gzip or field measurement.
 
 ## 4. Run locally
 
