@@ -1,8 +1,10 @@
 # Mobile performance audit
 
-Last reviewed: 2026-12-21
+Last reviewed: 2026-12-22
 
 This document defines the repeatable performance audit for Phase 5 Task 04. It separates automated browser emulation from measurements on an actual phone and from production-server behavior. The first automated CI baseline has been superseded because its product-image fixture did not represent a photo-bearing catalog.
+
+The local Android procedure is in [`ANDROID_VALIDATION.md`](ANDROID_VALIDATION.md). It is prepared for a private-LAN session with isolated fixture data; no physical-device session has been recorded yet. Staging validation remains deferred until a safe staging environment exists.
 
 ## 1. Current asset inventory
 
@@ -144,14 +146,14 @@ Individual runs, rather than only medians, are preserved in the uploaded artifac
 
 **Run:** [Performance Audit #4](https://github.com/TheRealMoeid/agricultural-pharmacy/actions/runs/50878347773), completed 2026-12-21.
 
-**Commit:** `7db52784b455ebd10062116d52c4e18833719aea` (draft PR #26 head; consultation-form tab layout fix plus baseline documentation).
+**Commit:** `7db52784b455ebd10062116d52c4e18833719aea` (PR #26 head at the time of this run; PR #26 later merged into `main` as `067d230` from source commit `46a771e`; consultation-form tab layout fix plus baseline documentation).
 
 The run passed its Long Tasks observer sanity check (120.0 ms observed for the 120 ms busy loop), recorded zero failed requests, zero HTTP errors and zero sample errors, and reported an unthrottled Django `/products/` TTFB median of 62.7 ms. Home and product-list CLS remained `0.000`; product search remained `0.000` (range `0.000–0.010`, with one constrained run at `0.0094` showing small header/card text reflow).
 
 - **Consultation form fix:** constrained-profile CLS median improved to `0.000` (range `0.000–0.0283`, shown as `0.000–0.030` in the rounded Markdown report) from the baseline `0.130` (`0.000–0.160`); the fast profile remained `0.000`. In the raw JSON the old 52 px tab-row wrap is absent: no tab links appear in the CLS source nodes. The one nonzero constrained run (`0.0283`) consists of small form label/help-text and control reflow (rows moving roughly 4–7 px), not a tab-row change. The tab-row movement success condition is therefore met.
 - **Product detail/gallery:** constrained-profile CLS was `0.040` in the rounded report for all three runs; exact raw run values were `0.0366`, `0.0366` and `0.0381`. Raw source nodes show the product identity content and image moving up together by about 30–34 px after the font loads: `.product-detail-image` `y=345→315` in runs 1–2 and `347→313` in run 3, with the generic name (`281→251`, `282→248`), product type (`309→279`, `310→276`) and `.product-detail-actions` reflowing at the same times. This is consistent with the long synthetic title wrapping differently under the audit runner's fallback font than after Vazirmatn loads.
 - **Exposed issue, not a PR #26 regression:** the product-detail template, `templates/base.html` (including both font preloads), font files, `font-display` setting and shared header were unchanged between the merged baseline `5b113f1` and this PR head `7db5278`. The baseline's six `0.000` product-detail samples therefore did not capture a timing-dependent swap: the fonts happened to load before the relevant paint in those runs. The post-fix run exposed the font-swap layout shift in unchanged code; the consultation template edit does not affect the product-detail page. The shift is recorded as a known pre-existing issue and **separate follow-up** (product-detail font-swap stabilization, including whether the shared header and fallback metrics need review), outside 04A. No product-detail, shared-header, font-loading, font-display, fallback-font-metric or global typography change is included in PR #26.
-- **Scope boundary:** Task 04 remains in progress. The post-fix run does not satisfy an absolute "no layout shift anywhere" condition because of this exposed separate follow-up, but that issue is not claimed as fixed or introduced by 04A. Android/staging validation and final budgets remain outstanding, and Task 04B remains blocked until 04A is reviewed and merged.
+- **Scope boundary:** Task 04 remains in progress. The post-fix run does not satisfy an absolute "no layout shift anywhere" condition because of this exposed separate follow-up, but that issue is not claimed as fixed or introduced by 04A. Android/staging validation and final budgets remain outstanding. PR #26 has since merged as `067d230`; the local Android procedure is prepared in [`ANDROID_VALIDATION.md`](ANDROID_VALIDATION.md), and its physical-device evidence is still pending.
 
 ## 4. Run locally
 
@@ -222,6 +224,6 @@ The CI audit is a controlled comparison tool, not a field measurement:
 - The audit is not Lighthouse and does not calculate a Lighthouse Performance score, Speed Index or TBT.
 - The 200-product dataset is synthetic. It exercises a photo-bearing catalogue and search at the target scale, but it does not reproduce the exact distribution of real product text, tags and photographs.
 
-Do not turn a single CI run into a hard LCP, CLS, transfer-size or TTFB service-level objective. Review the replacement CI medians and ranges, inspect the largest resources and CLS sources, then repeat the key routes on a real Android phone against a safe staging deployment. Record device/browser, date, connection type, approximate downlink/latency, cache state and the tested staging commit.
+Do not turn a single CI run into a hard LCP, CLS, transfer-size or TTFB service-level objective. Review the replacement CI medians and ranges, inspect the largest resources and CLS sources, then use [`ANDROID_VALIDATION.md`](ANDROID_VALIDATION.md) for the local physical-phone procedure and repeat the key routes against a safe staging deployment when one is available. Record device/browser, date, connection type, approximate downlink/latency, cache state and the tested commit. Manual observations must remain separate from values measured with a reliable device tool; neither is production field data by itself.
 
 No general initial-page transfer, LCP, CLS or server-response budget is considered final until the all-image CI baseline has been reviewed alongside real-device/staging evidence. Existing D31 image targets and the file-size inventory above are the current reference points; do not lower image quality or add caching without measurements.

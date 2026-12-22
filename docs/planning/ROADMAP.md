@@ -1,8 +1,9 @@
 # Project roadmap and delivery status
 
-Last reviewed: 2026-12-21
-Main application baseline: `5b113f1` (PR #25 merged on 2026-12-21; mobile performance audit harness and all-image fixture).
-CI baseline: `main` at `5b113f1`; post-merge CI and Performance Audit run `50819458225` passed. Task 04A follow-up is in draft PR #26 on `phase5/04a-performance-cls-transfer`; post-fix Performance Audit run `50878347773` completed successfully and exposed a separate product-detail font-swap follow-up.
+Last reviewed: 2026-12-22
+Main application baseline: `067d230` (PR #26 merged on 2026-12-21; source commit `46a771e`, consultation-form CLS fix and recorded performance evidence).
+CI baseline: `main` at `067d230`; post-merge CI, Browser E2E and Performance Audit runs passed. The PR #26 post-fix Performance Audit run `50878347773` recorded the 04A consultation fix and exposed the separate product-detail font-swap follow-up.
+Task 04B local Android validation is being prepared on `phase5/04b-android-validation`; no physical-device session has been recorded yet.
 Previous documentation baseline: `main` at `a0bc225` (Phase 5 Task 01 merged on 2026-12-18; source commit `b441d10`).
 Scope: merged implementation, local verification and GitHub Actions CI on `main`.
 
@@ -14,6 +15,8 @@ Local verification on the PR #19 application baseline: `pytest` — **1,081 pass
 
 GitHub Actions verification for PR #20 and merge commit `0fe009c`: Python 3.13 / PostgreSQL 17 and Python 3.14 / PostgreSQL 17 both passed. The post-merge run also passed the Python and JavaScript/TypeScript analysis jobs; CodeQL and both analysis jobs passed on the PR. See the [CI workflow](../../.github/workflows/ci.yml) and [PR #20](https://github.com/TheRealMoeid/agricultural-pharmacy/pull/20).
 
+PR #26 merged task 04A into `main` as merge commit `067d230` on 2026-12-21 (source commit `46a771e`). Its post-fix Performance Audit run `50878347773` confirmed the consultation-form tab-wrap fix and recorded the timing-dependent product-detail font-swap issue as a separate follow-up. Post-merge CI, Browser E2E and Performance Audit runs all passed at `067d230`. Task 04B prepares the local Android validation procedure; the physical-device session has not yet been performed.
+
 ## Phase summary
 
 | Phase | Scope | Status |
@@ -23,7 +26,7 @@ GitHub Actions verification for PR #20 and merge commit `0fe009c`: Python 3.13 /
 | 2 | Tailwind/base template, search, product list and product detail | Merged into `main` |
 | 3 | Consultation forms/notifications, experts and contact/location pages | Merged into `main` |
 | 4 | Public pages, staff stock page, brand and product experience | In progress; task 6c remains blocked and unimplemented |
-| 5 | Test/performance pass and staging trial with Habibollah | In progress; Tasks 01–03 complete; Task 04 performance audit in progress |
+| 5 | Test/performance pass and staging trial with Habibollah | In progress; Tasks 01–03 complete; Task 04A merged, Task 04B Android preparation in progress, physical validation pending |
 | 6 | Deployment, backups and handover | Not started; hosting/domain decision D4 is parked |
 
 ## Phase 1 — completed
@@ -140,18 +143,18 @@ Do not invent missing facts, tags, photos or a map pin; retain empty optional fi
 | 01 | Synchronize documentation with the merged `main` baseline | Complete; merged into `main` as `b441d10` (merge commit `a0bc225`) |
 | 02 | Add GitHub Actions CI using PostgreSQL 17 | Complete; merged in PR #20 as `0fe009c`; Python 3.13 and 3.14 jobs passed |
 | 03 | Browser/functional QA; add and expand the Playwright suite | Complete; initial smoke suite in PR #23 and expanded gallery, consultation, header and stock coverage in PR #24; merged as `6c28b04`. Post-merge backend CI, Chromium and Firefox passed |
-| 04 | Measure mobile and low-bandwidth performance, then set evidence-based budgets | In progress. PR #25 merged as `5b113f1`; replacement all-image baseline run `50819458225` recorded. Task 04A (draft PR #26) fixes the confirmed consultation-form CLS cause and passes its targeted post-fix check in run `50878347773` (consultation constrained CLS median 0.000, range 0.000–0.0283; old 52 px tab wrap absent). The same run exposed a timing-dependent product-detail font-swap CLS shift in unchanged code, recorded as a separate follow-up outside 04A. Android/staging validation and final budgets remain outstanding |
+| 04 | Measure mobile and low-bandwidth performance, then set evidence-based budgets | In progress. PR #25 merged as `5b113f1`; replacement all-image baseline run `50819458225` recorded. Task 04A is merged through PR #26 as `067d230` (source `46a771e`): the consultation-form CLS cause is fixed and its post-fix run `50878347773` shows constrained CLS median 0.000 (range 0.000–0.0283; old 52 px tab wrap absent). The same run exposed a timing-dependent product-detail font-swap shift in unchanged code, recorded as a separate follow-up outside 04A. Task 04B local Android validation preparation is on `phase5/04b-android-validation`; no physical-device evidence has been recorded yet. Android/staging validation and final budgets remain outstanding |
 | 05 | Review security and production settings, including proxy/rate-limit assumptions | Not started |
 | 06 | Staging acceptance trial with Habibollah | Not started; requires a safe staging environment |
 
-**Separate follow-up outside 04A (not started):** stabilize the product-detail font-swap layout shift exposed by run `50878347773` (constrained CLS approximately 0.0366–0.0381 across three runs, with 30–34 px source-node movement). This is not a regression introduced by PR #26; it requires its own approved scope, including any decision about shared header or font-loading/fallback metrics. Do not change product-detail, header or global font behavior under 04A.
+**Separate follow-up outside 04A (not started):** stabilize the product-detail font-swap layout shift exposed by run `50878347773` (constrained CLS approximately 0.0366–0.0381 across three runs, with 30–34 px source-node movement). This is not a regression introduced by PR #26; it requires its own approved scope, including any decision about shared header or font-loading/fallback metrics. Do not change product-detail, header or global font behavior under 04A or 04B.
 
 Phase 5 does not include production deployment, backups or handover; those remain Phase 6. Keep local test results and CI results separately identified.
 
 ## Recommended next steps
 
-1. Review and validate task 04A: consultation-form tab-wrap CLS fix, post-fix run `50878347773` evidence, and recorded PR #25 baseline/transfer analysis. Only after 04A is reviewed and merged should Android/staging validation begin; keep the product-detail font-swap stabilization as a separate follow-up requiring its own approval.
-2. Repeat the key routes on an actual Android phone against a safe staging deployment; CI emulation is not a substitute before setting final user-facing budgets.
+1. Run the physical Android validation session using [`../development/ANDROID_VALIDATION.md`](../development/ANDROID_VALIDATION.md), record the device/browser conditions, observations and any defects, and keep the product-detail font-swap stabilization as a separate follow-up requiring its own approval.
+2. Repeat the key routes on an actual Android phone against a safe staging deployment once available; CI emulation and local LAN checks are not a substitute before setting final user-facing budgets.
 3. Review security and production settings, including proxy and rate-limit assumptions.
 4. Prepare a safe staging environment and run the acceptance trial with Habibollah.
 5. Keep phase 4 task 6c blocked until the source materials listed above are supplied.
