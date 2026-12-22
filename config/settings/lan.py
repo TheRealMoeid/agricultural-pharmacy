@@ -42,7 +42,7 @@ if not isinstance(_address, ipaddress.IPv4Address) or not any(
         "(10.0.0.0/8, 172.16.0.0/12 or 192.168.0.0/16)."
     )
 
-ALLOWED_HOSTS = [*ALLOWED_HOSTS, _lan_host]
+ALLOWED_HOSTS = [_lan_host]
 
 _database = DATABASES["default"]
 if _database.get("HOST", "") not in _LOCAL_DATABASE_HOSTS:

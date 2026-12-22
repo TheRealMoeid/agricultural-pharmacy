@@ -56,8 +56,11 @@ def _load_lan_settings(
 def test_lan_profile_accepts_one_rfc1918_host(monkeypatch, host):
     loaded = _load_lan_settings(monkeypatch, lan_host=host)
 
-    assert loaded.ALLOWED_HOSTS == ["localhost", "127.0.0.1", "[::1]", host]
+    assert loaded.ALLOWED_HOSTS == [host]
     assert "*" not in loaded.ALLOWED_HOSTS
+    assert "localhost" not in loaded.ALLOWED_HOSTS
+    assert "127.0.0.1" not in loaded.ALLOWED_HOSTS
+    assert "[::1]" not in loaded.ALLOWED_HOSTS
 
 
 @pytest.mark.parametrize(
