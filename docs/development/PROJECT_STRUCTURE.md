@@ -1,8 +1,8 @@
 # Project structure
 
-Last reviewed: 2026-12-20
-Application baseline: `6c28b04` (PR #24; browser-test infrastructure only, with no production behavior changes).
-Documentation baseline: `main` at `6c28b04` (PR #24).
+Last reviewed: 2026-12-22
+Application baseline: `067d230` (PR #26 merged on 2026-12-21; source commit `46a771e`, consultation-form CLS fix and recorded performance evidence).
+Documentation baseline: `main` at `067d230`. The unmerged 04B local Android validation additions are mapped below from `phase5/04b-android-validation`.
 
 Use [`../project/ARCHITECTURE.md`](../project/ARCHITECTURE.md) for component responsibilities and [`../INDEX.md`](../INDEX.md) for the documentation hierarchy.
 
@@ -26,7 +26,9 @@ agricultural-pharmacy/
 ├── pytest.ini
 ├── requirements/
 ├── config/
-│   └── settings/e2e.py     # isolated browser/performance test settings
+│   └── settings/
+│       ├── e2e.py     # isolated browser/performance test settings
+│       └── lan.py     # guarded private-LAN Android validation profile
 ├── apps/
 │   ├── core/
 │   ├── catalog/
@@ -85,6 +87,7 @@ The tree is a useful map, not an exhaustive listing of every package initializer
 - `settings/dev.py` — local debug/development defaults.
 - `settings/prod.py` — production security and required environment configuration.
 - `settings/e2e.py` — isolated browser/performance test settings; requires a dedicated PostgreSQL database ending in `_e2e`.
+- `settings/lan.py` — guarded local-network Android validation profile derived from E2E settings; requires one explicit RFC1918 IPv4 host and a local `_e2e` PostgreSQL database, keeps `.e2e-media/` and blank Telegram credentials, forces `DEBUG=True` for local serving and generates a fresh throwaway secret key.
 - `urls.py` — project URL routing, including app routes, click tracking, articles, favicon redirect and DEBUG-only error previews.
 - `wsgi.py` / `asgi.py` — application server entry points.
 
@@ -107,7 +110,7 @@ Shared functionality used across the site:
 - `management/commands/seed_sample_data.py` — DEBUG-only, clearly marked sample data loader/remover.
 - `management/commands/prepare_browser_e2e.py` — guarded fake fixtures and a test-only staff account for the isolated E2E database.
 - `management/commands/prepare_performance_e2e.py` — extends the isolated dataset to at least 200 synthetic products and ensures every product has a processed image at a unique URL, using twelve deterministic source variants.
-- `tests/` — unit and integration coverage for helpers, settings, images, static assets, click tracking and the performance fixture safety guard.
+- `tests/` — unit and integration coverage for helpers, settings, images, static assets, click tracking, the performance fixture safety guard and the local-network validation profile's host, database and secret isolation.
 
 ### `apps/catalog/`
 
@@ -197,7 +200,7 @@ Uploaded product, expert, article and map images live under `media/` and are not
 
 ### Continuous integration
 
-`.github/workflows/ci.yml` runs for pull requests targeting `main`, pushes to `main`, and manual dispatch. It tests Python 3.13 and 3.14 against PostgreSQL 17, installs `requirements/dev.txt`, applies database migrations, runs Django system checks, checks for missing model migrations, and runs the full pytest suite. Post-merge CI for `main` commit `6c28b04` passed both Python backend matrix jobs. CodeQL and language-analysis checks passed on PR #24. Check GitHub Actions for the latest results when diagnosing current CI status.
+`.github/workflows/ci.yml` runs for pull requests targeting `main`, pushes to `main`, and manual dispatch. It tests Python 3.13 and 3.14 against PostgreSQL 17, installs `requirements/dev.txt`, applies database migrations, runs Django system checks, checks for missing model migrations, and runs the full pytest suite. Post-merge CI for `main` commit `067d230` passed both Python backend matrix jobs; post-merge Browser E2E and Performance Audit runs also passed. CodeQL and language-analysis checks passed on PR #26. Check GitHub Actions for the latest results when diagnosing current CI status.
 
 ### Browser E2E
 
@@ -208,6 +211,10 @@ See [`BROWSER_TESTING.md`](BROWSER_TESTING.md) for local setup and cleanup.
 ### Performance audit
 
 The optional `.github/workflows/performance-audit.yml` workflow runs `scripts/performance_audit.py` against the dedicated E2E database and at least 200 synthetic products. It uploads the raw JSON and Markdown report. `prepare_performance_e2e` is restricted to the same `config.settings.e2e` safety boundary. See [`PERFORMANCE_AUDIT.md`](PERFORMANCE_AUDIT.md) for methodology and interpretation limits.
+
+### Physical Android validation
+
+`config.settings.lan` extends the E2E safety profile with one explicit RFC1918 LAN host and a fresh throwaway secret key for a temporary private-network Android session. It requires a local PostgreSQL database whose name ends in `_e2e`, preserves `.e2e-media/` and blank Telegram credentials, and keeps `DEBUG=True` for local static/media serving. The procedure covers fixture preparation, deactivation of the fixture staff account, an address-scoped temporary Windows Firewall rule, the physical test workload and cleanup. No physical-device session has been recorded yet. See [`ANDROID_VALIDATION.md`](ANDROID_VALIDATION.md).
 
 ### Planned infrastructure
 
@@ -221,7 +228,7 @@ The hosting/domain choice remains open (D4).
 
 ## 9. Tests and verification
 
-Tests primarily live under `apps/<app>/tests/`. Run the repository suite from the root with `pytest`; keep test claims scoped to the commands actually run. The PR #19 application baseline passed 1,081 tests locally on 2026-12-18; focused product-gallery tests passed 5. The GitHub Actions workflow added in PR #20 runs the full suite against PostgreSQL 17 on Python 3.13 and 3.14. Both matrix jobs passed on merge commit `0fe009c`. See [`../planning/ROADMAP.md`](../planning/ROADMAP.md).
+Tests primarily live under `apps/<app>/tests/`. Run the repository suite from the root with `pytest`; keep test claims scoped to the commands actually run. The PR #19 application baseline passed 1,081 tests locally on 2026-12-18; focused product-gallery tests passed 5. On the 04B branch, local verification on 2026-12-22 passed the full backend suite (1,141 tests, including 40 focused LAN-profile safety tests), reported no issues from `manage.py check`, and reported no changes from `makemigrations --check --dry-run`. The GitHub Actions workflow added in PR #20 runs the full suite against PostgreSQL 17 on Python 3.13 and 3.14. Both matrix jobs passed on the current `main` merge commit `067d230`; post-merge Browser E2E and Performance Audit runs also passed. See [`../planning/ROADMAP.md`](../planning/ROADMAP.md).
 
 ## 10. Documentation paths
 
@@ -232,7 +239,8 @@ Tests primarily live under `apps/<app>/tests/`. Run the repository suite from th
 | `docs/project/ARCHITECTURE.md` | System architecture. |
 | `docs/project/DECISIONS.md` | Decision log. |
 | `docs/development/PROJECT_STRUCTURE.md` | This codebase map. |
-| `docs/development/PERFORMANCE_AUDIT.md` | Automated performance audit methodology, first CI baseline and real-device/staging limitations. |
+| `docs/development/PERFORMANCE_AUDIT.md` | Automated performance audit methodology, baseline/post-fix evidence and real-device/staging limitations. |
+| `docs/development/ANDROID_VALIDATION.md` | Private-LAN Android validation setup, test workload, evidence format and cleanup. |
 | `docs/features/CATALOG.md` | Product/catalog feature details. |
 | `docs/features/CONSULTATIONS.md` | Consultation and notification details. |
 | `docs/planning/ROADMAP.md` | Phase/task progress and next steps. |

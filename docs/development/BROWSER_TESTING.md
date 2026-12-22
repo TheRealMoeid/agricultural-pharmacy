@@ -77,4 +77,4 @@ Remove-Item -Recurse -Force .e2e-media
 
 The `.github/workflows/browser-e2e.yml` workflow creates the same `pharmacy_e2e` database, applies migrations, prepares fake fixtures, starts Django as a separate process and runs the suite in independent Chromium and Firefox jobs. Playwright traces are retained on test failure.
 
-For synthetic mobile/network-emulated performance measurements, use [`PERFORMANCE_AUDIT.md`](PERFORMANCE_AUDIT.md). The performance fixture command shares the isolated database and media-safety requirements described above.
+For synthetic mobile/network-emulated performance measurements, use [`PERFORMANCE_AUDIT.md`](PERFORMANCE_AUDIT.md). The performance fixture command shares the isolated database and media-safety requirements described above. For a temporary physical Android session over a private LAN, use [`ANDROID_VALIDATION.md`](ANDROID_VALIDATION.md); it derives from these E2E safeguards and includes deactivation of the fixture staff account before serving to the phone.
